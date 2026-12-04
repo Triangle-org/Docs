@@ -1,0 +1,56 @@
+# Модели и Eloquent
+
+Модель компонента наследует `Illuminate\Database\Eloquent\Model`; используйте её как базовый класс для моделей приложения:
+
+```php
+<?php
+
+namespace App\Model;
+
+use Triangle\Database\Model;
+
+final class User extends Model
+{
+    protected $table = 'users';
+
+    protected $fillable = ['name', 'email'];
+}
+```
+
+`$table` задаёт имя таблицы явно. `fillable` ограничивает поля, которые модель принимает через массовое заполнение. Если модель работает с таблицей без `created_at` и `updated_at`, задайте `public $timestamps = false`.
+
+## Создание и поиск
+
+```php
+$user = User::query()->create([
+    'name' => 'Ada Lovelace',
+    'email' => 'ada@example.test',
+]);
+
+$sameUser = User::query()->where('email', 'ada@example.test')->first();
+$byId = User::query()->find($user->getKey());
+```
+
+`create()` применяет правила массового заполнения модели. Для одиночного изменения можно использовать `fill()` и `save()`:
+
+```php
+$user->fill(['name' => 'Ada Byron']);
+$user->save();
+```
+
+Не передавайте все HTTP-поля в `create()` без проверки: выбирайте разрешённые атрибуты и задавайте `$fillable` или `$guarded` явно.
+
+## Связи и загрузка
+
+Связи, scopes, eager loading, коллекции и pagination предоставляет Illuminate Eloquent. Например, для модели, где связь `posts()` объявлена по правилам Eloquent:
+
+```php
+$users = User::query()
+    ->with('posts')
+    ->orderBy('id')
+    ->get();
+```
+
+Компонент настраивает resolver-ы `Paginator` из текущего HTTP-запроса. Поэтому `paginate()` формирует URL с учётом request path и query string при активной web-обработке. В фоновой задаче без HTTP-запроса используйте параметры пагинации явно.
+
+Подключение и выбор драйвера описаны в [конфигурации Database](/components/database/setup); доступные возможности зависят от версии Illuminate и конкретного драйвера.

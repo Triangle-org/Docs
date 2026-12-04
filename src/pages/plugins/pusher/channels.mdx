@@ -1,0 +1,19 @@
+# Pusher: WebSocket и каналы
+
+Сервер принимает WebSocket upgrade на `/app/{app_key}` с query-параметром `protocol=7`. После подключения отправляется `pusher:connection_established` с `socket_id` и `activity_timeout`. Поддерживаются JSON text frames, `pusher:ping`/`pusher:pong`, подписка и отписка.
+
+## Подписка
+
+- Публичный канал: имя без префикса `private-` или `presence-`.
+- Приватный канал: `private-...`; сообщение `pusher:subscribe` должно содержать `auth`.
+- Presence-канал: `presence-...`; `auth` подписывает также точную строку `channel_data` с `user_id` и необязательным объектом `user_info`.
+
+Для подписи на стороне приложения используйте `Triangle\Pusher\Signature::channelAuthorization($appKey, $appSecret, $socketId, $channel, $channelData)`. Никогда не выдавайте app secret клиенту. Приложение должно само аутентифицировать пользователя и проверить доступ к каналу прежде чем возвращать подпись.
+
+Presence подписка возвращает текущий снимок участников; появление и уход участника отражаются в `pusher_internal:member_added` и `pusher_internal:member_removed`. Состояние существует в памяти процесса, поэтому snapshot включает только соединения этого единственного процесса.
+
+## Client events
+
+`allow_client_events` выключен по умолчанию. При включении события `client-*` допускаются только в уже авторизованные private/presence каналы. Ограничивайте имена событий и данные на стороне приложения; сервер не заменяет модерацию или бизнес-валидацию.
+
+Encrypted и cache-каналы не поддерживаются. Для точных лимитов сообщений, каналов и подключений смотрите [лимиты безопасности](security).

@@ -1,0 +1,31 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# Маршруты и middleware HTTP Engine
+
+## Регистрация маршрута
+
+Router хранит декларации до запуска приложения. Пример использует API `Router::any()`:
+
+```php
+use localzet\Server\Protocols\Http\Response;
+use Triangle\Router;
+
+Router::any('/health', static fn () => new Response(200, [], 'ok'));
+Router::collect([]);
+```
+
+Добавляйте регистрации до `collect()`. В обычном проекте они находятся в конфигурации маршрутов, которую загружает Router bootstrap. Не вызывайте `collect()` на каждый запрос.
+
+## Middleware и route callback
+
+HTTP Engine связывает dispatcher с обработчиками маршрутов и выполняет middleware, назначенный маршруту и приложению. Middleware может завершить запрос ответом до вызова route callback. Используйте существующий `triangle/middleware` контракт и тестируйте порядок выполнения, если приложение комбинирует глобальные и route middleware.
+
+Аутентификация и авторизация должны быть выполнены middleware или бизнес-слоем приложения до возврата защищённых данных.
+
+## Fallback и ошибки
+
+Для неизвестного пути Engine использует fallback Router; метод, не разрешённый маршрутом, также обрабатывается в HTTP-слое. Ошибки middleware и route callback передаются настроенному exception handler. Настройка описана в [разделе Engine](/engine/exceptions).
+
+## Тестирование маршрутов
+
+Для каждого endpoint проверьте ожидаемые HTTP method, path, status, headers и body. Для middleware отдельно проверьте разрешённый и отклонённый сценарии. Loopback-тест package проверяет интеграцию с Server, но не знает правила вашего приложения.

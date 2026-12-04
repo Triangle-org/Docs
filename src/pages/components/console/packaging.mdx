@@ -1,0 +1,41 @@
+# Сборка PHAR и бинарника
+
+Triangle Console предоставляет `build:phar` и `build:bin`. Сборка читает настройки из секции `build` файла `config/console.php`.
+
+```php
+<?php
+
+return [
+    'enable' => true,
+    'build' => [
+        'input_dir' => base_path(),
+        'output_dir' => base_path('build'),
+        'phar_alias' => 'triangle',
+        'phar_filename' => 'triangle.phar',
+        'phar_stub' => 'master',
+        'signature_algorithm' => Phar::SHA256,
+        'private_key_file' => '',
+        'php_version' => 8.4,
+        'php_ini' => 'memory_limit = 256M',
+        'bin_filename' => 'triangle',
+    ],
+];
+```
+
+Выполните из entry file приложения:
+
+```bash
+php master build:phar
+php master build:bin
+```
+
+Для `build:bin` можно передать необязательную major/minor-версию PHP, например `8.4`. Параметр `signature_algorithm` задаёт подпись PHAR; приватный ключ для `Phar::OPENSSL` храните вне репозитория. До сборки бинарника задайте SHA-256 артефакта runtime по независимо проверенному доверенному манифесту.
+
+## Ограничения сборки
+
+- Для сборки бинарника Composer указывает `ext-zip` как рекомендуемое расширение; для PHAR с OpenSSL-подписью нужен `ext-openssl`.
+- Бинарная упаковка не предотвращает извлечение PHP-кода и обратный анализ.
+- `build:bin` принимает SHA-256 из `build.php_micro_sha256` (ключ — имя выбранного файла) либо `TRIANGLE_CONSOLE_PHP_MICRO_SHA256`. Не берите эталонный хеш из той же загрузки. Загрузчик проверяет TLS и имя узла, отклоняет redirect, ограничивает размер 256 МиБ и распаковывает только ожидаемый runtime-файл.
+- Не включайте секреты и production-конфигурацию в пакет; проверьте список исключаемых файлов перед распространением.
+
+См. [руководство по установке](/components/console/installation) и [тесты компонента](https://github.com/Triangle-org/Console/tree/main/tests).

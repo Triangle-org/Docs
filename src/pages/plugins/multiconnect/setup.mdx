@@ -1,0 +1,34 @@
+# MultiConnect: установка и первый обработчик
+
+## Установка
+
+Текущий `composer.json` требует PHP `^8.1` и Localzet Server `^7.0`. Пакет `triangle/multiconnect` не зарегистрирован в Packagist, поэтому `composer require triangle/multiconnect` из Packagist не сработает. Получите доступ к исходному VCS-репозиторию или подключите локальную копию в соответствии с политикой проекта.
+
+В приложении Triangle добавьте класс обработчика в `config/process.php`; в обычном проекте настройте процесс по правилам Localzet Server. Библиотека не регистрирует процесс автоматически.
+
+```php
+use localzet\Server\Connection\ConnectionInterface;
+use Triangle\MultiConnect\GatewayServer;
+
+final class ChatGateway extends GatewayServer
+{
+    protected function onClientMessage(
+        string $id,
+        ConnectionInterface $connection,
+        mixed $message,
+    ): void {
+        $this->connections()->sendToClient($id, $message);
+    }
+}
+```
+
+Класс примера демонстрирует echo и не включает авторизацию. Для WebSocket проверяйте запрос в `authorizeWebSocket`; не принимайте UID, комнату или права доступа от клиента без проверки сессии приложения.
+
+## Callback и завершение
+
+- `onClientConnect($id, $connection)` вызывается после регистрации.
+- `onClientMessage($id, $connection, $message)` получает событие от Server.
+- `onClientClose($id, $connection)` вызывается после удаления записи.
+- `authorizeWebSocket($connection, $request)` может вернуть HTTP Response для отказа в handshake; `null` продолжает подключение.
+
+Реестр освобождает UID и группы при закрытии. При аварийном завершении процесса in-memory состояние пропадает; клиенты должны подключиться снова.

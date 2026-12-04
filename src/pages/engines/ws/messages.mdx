@@ -1,0 +1,31 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# WebSocket-маршруты и frames
+
+## Зарегистрируйте route
+
+Router dispatch-ит handshake как HTTP `GET`. Зарегистрируйте путь до сбора dispatcher-а:
+
+```php
+use Triangle\Ws\App;
+use Triangle\Router;
+
+Router::any('/echo', static fn (): string => 'echo:' . (App::request()?->ws_buffer ?? ''));
+Router::collect([]);
+```
+
+`App::request()->ws_buffer` содержит payload текущего frame. Возвращённая строка отправляется клиенту как тело исходящего frame. Другие callback signatures сверяйте с Router/Engine code и тестами.
+
+## Handshake и middleware
+
+Route middleware выполняется до upgrade и может вернуть отказ. Сам route callback во время успешного handshake не запускается: он обрабатывает поступивший frame. Проверяйте отдельно authorization middleware и frame logic.
+
+## Connection callbacks
+
+Server вызывает `onWebsocketConnect` до upgrade, `onMessage` для входящих frames и `onClose` при закрытии. Используйте `onClose` для собственного состояния соединения и подписок. Engine очищает свой контекст, но не управляет внешними ресурсами вашего приложения.
+
+## Рассылка
+
+`sendToAll()` и `sendToGroup()` работают в рамках соединений текущего process/server. Они не синхронизируют состояние между workers или hosts. Для общей рассылки подключите отдельный broker/IPC с подтверждённой семантикой доставки.
+
+Размер frame, send buffer, auth policy и backpressure настраиваются по приложению и Localzet Server. Не задавайте универсальные пределы без измерения своих сообщений.

@@ -4,10 +4,10 @@
 
 | Пакет | Назначение | Основная интеграция |
 | --- | --- | --- |
-| [`triangle/console`](/components/console) | команды приложения | Localzet Console и Engine; PHP `^8.2` |
+| [`triangle/console`](/components/console) | команды приложения и инструменты сборки | Localzet Console и Engine; PHP `^8.4.1` |
 | [`triangle/router`](/components/router) | сбор и диспетчеризация маршрутов | Engine; HTTP и WS движки |
 | [`triangle/middleware`](/components/middleware) | middleware для приложения и маршрута | Engine и Router |
-| [`triangle/database`](/components/database) | доступ к БД через Illuminate Database | Illuminate 11; PHP `^8.2` |
+| [`triangle/database`](/components/database) | доступ к БД через Illuminate Database | Illuminate 12 или 13; PHP `^8.2` |
 | [`triangle/view`](/components/view) | рендеринг представлений | Engine; Twig/Blade/Think templates — optional adapters |
 | [`triangle/session`](/components/session) | HTTP-сессии | Engine; MongoDB handler предлагается отдельно |
 | [`triangle/events`](/components/events) | события Triangle и listeners | Engine |
@@ -18,3 +18,12 @@
 Варианты приложения Web/WS уже включают нужные им пакеты. Для ручной сборки используйте точные Composer constraints из конкретного компонента и выбранного движка; пакеты `triangle/engine-http` и `triangle/engine-ws` объявляют mutual conflict и относятся к разным application tracks.
 
 Наличие отдельного репозитория означает независимое версионирование, но ещё не гарантирует заменяемость реализации или работу вне Triangle. Для самостоятельного использования проверьте импортируемые namespace и требования к Engine в manifest.
+
+## Практические руководства
+
+- [Console](/components/console): установка, команды, плагины, диагностика и безопасная сборка PHAR/BIN.
+- [Database](/components/database): подключение к драйверам, Eloquent, Query Builder и транзакции.
+- [Events](/components/events): регистрация, конфигурация и доставка событий.
+- [Session](/components/session): хранение, API и защита cookie.
+- [View](/components/view): шаблоны, переменные и безопасный вывод.
+- [Cron](/components/cron): установка, выражения расписания и жизненный цикл задач.

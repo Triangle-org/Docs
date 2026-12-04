@@ -1,24 +1,20 @@
 # Database
 
-`triangle/database` подключает Illuminate Database 11 и Eloquent к Engine bootstrap. Пакет требует PHP `^8.2`; его конфигурация использует стандартную структуру Illuminate в `config/database.php`.
+`triangle/database` подключает Illuminate Database и Eloquent к bootstrap приложения Triangle Engine. Используйте этот компонент для настройки соединений, моделей, query builder и транзакций.
 
-```php
-<?php
+Пакет требует PHP `^8.2` и `triangle/engine ^9.0`; поддерживает Illuminate Database, Pagination и Events `^12` или `^13`. Версии расширений PHP и драйверы БД должны соответствовать выбранному соединению.
 
-namespace app\model;
+## Подготовьте соединение
 
-use Triangle\Database\Model;
+Установите компонент, создайте конфигурацию `config/database.php` и задайте параметры подключения. Начните со страницы [установки и конфигурации](/components/database/setup), затем проверьте доступность выбранного [драйвера](/components/database/drivers).
 
-class User extends Model
-{
-    protected $table = 'users';
-}
-```
+## Работайте с данными
 
-```php
-$users = User::query()->where('active', true)->get();
-```
+- [Модели и Eloquent](/components/database/eloquent): описание модели, массовое заполнение, поиск и сохранение.
+- [Query builder, схема и транзакции](/components/database/queries): типовые запросы, создание схемы для примера и атомарные операции.
 
-Для query builder и database manager смотрите `Triangle\Database\Manager` и Bootstrap исходного пакета. Пакет не объявляет фасад `Triangle\Database\DB`; примеры с таким классом к текущему API не относятся.
+Компонент не содержит миграционного runner-а. Создание и обновление схемы организуйте отдельным инструментом или контролируемой процедурой развёртывания. Не создавайте таблицы заново при каждом HTTP-запросе.
 
-Доступные драйверы определяются установленными Illuminate/PHP extensions и конфигурацией. MongoDB предлагается как отдельная интеграция, она не входит в обязательные зависимости.
+Engine запускает Database bootstrap, если пакет установлен. Bootstrap читает `config('database')`, добавляет соединения, включает Eloquent и настраивает пагинацию для текущего HTTP-запроса. Для долгоживущего серверного процесса он также поддерживает MySQL-соединение проверочным запросом раз в 55 секунд, если `persistent` не выключен.
+
+Проверенный пример компонента создаёт таблицу и выполняет запись/чтение в SQLite in-memory. Это подтверждает локальный сценарий и интеграцию с Engine; production-соединение, права БД и доступность сетевого сервера проверьте отдельно.

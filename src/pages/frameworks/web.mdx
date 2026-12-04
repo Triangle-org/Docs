@@ -1,48 +1,34 @@
-# Web — HTTP-сборка
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
 
-`triangle/web` — приложение-шаблон HTTP-трека Triangle. Оно собирает `triangle/engine`, `triangle/engine-http`, Console, Router, Middleware, Database, Session, View и Events поверх Localzet Server. Точные требования к PHP и Composer-зависимостям приведены в [матрице совместимости](/compatibility).
+# Triangle Web — HTTP-шаблон приложения
 
-## Маршрут запроса
+Triangle Web — исходный шаблон HTTP-приложения на Triangle. В нём собраны точка входа `master`, конфигурация сервера и модулей, пример маршрута, контроллер с вариантами обычного/JSON-ответа и рендеринга представления. Это стартовая структура приложения, а не готовый бизнес-продукт.
 
-**Клиент → Localzet Server → Engine HTTP → Middleware → Router → контроллер/callback → Response.**
-Server принимает соединение и передаёт HTTP lifecycle движку; Router выбирает обработчик, а Middleware оборачивает его выполнение.
+Вызов проходит через стек **Localzet Server → Engine HTTP → middleware → Router → callback или контроллер → Response**. Сервер обслуживает соединения; HTTP-движок создаёт запрос и ответ, middleware оборачивает обработку, Router выбирает маршрут.
+
+## Что описано в руководствах
+
+- [Установка и первый запуск](/frameworks/web/install)
+- [Маршруты, контроллеры и представления](/frameworks/web/routing-views)
+- [Конфигурация, безопасность и эксплуатация](/frameworks/web/operations)
 
 ## Структура шаблона
 
-- `app/controller/` — обработчики приложения; шаблон использует namespace `app\controller`.
-- `app/middleware/` — прикладные middleware.
-- `app/model/` — модели приложения, если оно использует Eloquent.
-- `app/view/` — представления.
-- `config/route.php` — исполняемый PHP, регистрирующий маршруты.
-- `config/server.php` — listener, handler и настройки master/worker.
-- `config/database.php`, `config/session.php`, `config/view.php` — настройки соответствующих модулей.
-- `master` — CLI entry point приложения.
+| Путь                                                           | Назначение                                         |
+| -------------------------------------------------------------- | -------------------------------------------------- |
+| `master`                                                       | CLI-точка входа приложения                         |
+| `app/controller/`                                              | Прикладные контроллеры, namespace `app\controller` |
+| `app/middleware/`                                              | Middleware приложения                              |
+| `app/model/`                                                   | Модели, если приложение использует базу данных     |
+| `app/view/`                                                    | Представления приложения                           |
+| `config/route.php`                                             | Регистрация маршрутов Triangle Router              |
+| `config/server.php`                                            | Listener, число процессов и пути файлов процесса   |
+| `config/database.php`, `config/session.php`, `config/view.php` | Настройки соответствующих компонентов              |
 
-## Запуск
+## Совместимость и ограничения
 
-```bash
-php master start
-php master status
-```
+Текущий Web manifest требует PHP 8.4.1+, Engine 9, Engine HTTP 3, Console 2, Database/Session/View/Events 2 и `ext-curl`, `ext-json`. Сверяйте точные ограничения по lock-файлу проекта и [матрице совместимости](/compatibility).
 
-Шаблон слушает `http://127.0.0.1:8000`; адрес берётся из `SERVER_LISTEN` или `config/server.php`. Доступность команд и флагов зависит от версии Console в установленном lock-файле.
+Шаблон не добавляет автоматически аутентификацию, авторизацию, миграции схемы, бизнес-валидацию или защиту доменных операций. До публикации собственного приложения проверьте production-конфигурацию, права доступа и обработку пользовательского ввода.
 
-## Маршрут
-
-Шаблонные маршруты объявляются через Triangle Router:
-
-```php
-use Triangle\Request;
-use Triangle\Response;
-use Triangle\Router;
-
-Router::get('/hello/{name}', function (Request $request, string $name): Response {
-    return response("Привет, $name!");
-});
-```
-
-Для запуска нового проекта см. [быстрый старт](/quickstart) и используйте примеры из этой документации: namespace и lifecycle зависят от версии Triangle.
-
-## Граница совместимости
-
-Web использует `triangle/web`, Web-Managed — `triangle/web-managed`, а административный шаблон Full — `triangle/full`. Каждый вариант имеет отдельное имя Composer-пакета; доступность установки зависит от публикации соответствующего пакета.
+Похожие проекты Triangle выбираются в переключателе проектов сайта. Административные HTML-экраны вынесены в [Full](/frameworks/full); альтернативная заготовка — [Web-Managed](/frameworks/web-managed).

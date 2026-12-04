@@ -10,9 +10,9 @@
 
 `triangle/media` требует PHP Imagick extension. Установите Imagick для используемой версии PHP; обзор API и рекомендации по upload-маршрутам — на странице [Media](/plugins/media).
 
-## Pusher — незавершённый каркас
+## Pusher Channels — совместимый поднабор
 
-Плагин остаётся прототипом: конфигурация отключена по умолчанию, а полноценная обработка push-событий не реализована. Не используйте его как готовый push-сервис; подробности — на странице [Pusher](/plugins/pusher).
+`triangle/pusher` реализует WebSocket protocol v7 для public/private/presence подписок и подписанный HTTP endpoint для отправки событий. Presence-реестр хранится в памяти, поэтому поддерживается один worker; авторизация каналов остаётся в приложении. Пакет не зарегистрирован в Packagist, а поддерживаемый набор функций ограничен — смотрите [совместимость Pusher Channels](/plugins/pusher).
 
 ## MultiConnect — Localzet Server connection registry
 

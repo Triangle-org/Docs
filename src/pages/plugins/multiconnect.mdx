@@ -1,16 +1,14 @@
-# MultiConnect — реестр соединений
+# MultiConnect — соединения и адресная доставка
 
-`triangle/multiconnect` — библиотека для Localzet Server с обработчиком `GatewayServer` и реестром соединений. Пакет требует PHP `^8.1` и Localzet Server `^4.5`; зависимости от Triangle Engine нет.
+`triangle/multiconnect` — библиотека для Localzet Server, которая добавляет обработчик `GatewayServer` и реестр активных соединений. Она помогает адресовать соединение по его ID, UID или группе и задаёт lifecycle callbacks приложения.
 
-```bash
-composer require triangle/multiconnect
-```
+## Установка и совместимость
 
-Переопределите callbacks обработчика для своего протокола:
+Требуются PHP 8.1+ и Localzet Server 7. Пакет не зарегистрирован в Packagist: `composer require triangle/multiconnect` пока недоступен. Используйте доступный вам Git/VCS-источник или локальный checkout. Triangle Engine не является обязательной зависимостью; в приложении Triangle обработчик регистрируют в конфигурации процесса.
+
+## Быстрый пример
 
 ```php
-<?php
-
 use localzet\Server\Connection\ConnectionInterface;
 use Triangle\MultiConnect\GatewayServer;
 
@@ -26,22 +24,11 @@ final class EchoGateway extends GatewayServer
 }
 ```
 
-Зарегистрируйте класс обработчика в конфигурации процесса Localzet Server. В приложении Triangle это делается в `config/process.php`; вне Triangle используется конфигурация самого Server.
+`GatewayServer` регистрирует соединение при подключении и удаляет его при закрытии. Переопределите `onClientConnect`, `onClientMessage`, `onClientClose`; `authorizeWebSocket` может вернуть HTTP-ответ, чтобы отклонить handshake.
 
-`ConnectionManager` управляет ID, UID, группами и отправкой сообщений соединениям текущего worker-процесса. Этот реестр не синхронизируется между workers или узлами.
+## Выберите область доставки
 
-## Распределённая доставка
+- `ConnectionManager` хранит соединения только в памяти текущего worker-процесса. Подходит для доставки внутри процесса.
+- `ClusterConnectionManager` передаёт команды через публичный API Localzet Cluster. Нужен пакет Cluster и отдельно настроенные процессы Cluster; этот адаптер не синхронизирует данные с локальным менеджером.
 
-Для отправки между процессами или узлами установите необязательный пакет `localzet/cluster` и настройте его процессы Register, Gateway и Business. MultiConnect предоставляет адаптер к публичному клиентскому API Cluster и не реализует собственный транспорт:
-
-```php
-use Triangle\MultiConnect\ClusterConnectionManager;
-
-$connections = new ClusterConnectionManager();
-$connections->sendToUid('user-42', ['event' => 'notice', 'text' => 'Готово']);
-$connections->sendToGroup('room-7', ['event' => 'message', 'text' => 'Привет']);
-```
-
-Секреты и адреса внутренних процессов Cluster задаются в его конфигурации. Отправки в UID, группу и всем клиентам не возвращают число получателей; `sendToClient()` возвращает результат вызова Cluster. Cluster требует PHP `^8.2`, тогда как базовый MultiConnect работает с PHP `^8.1` без этой зависимости.
-
-Локальный `ConnectionManager` остаётся ограничен одним worker-процессом. Используйте один механизм индексации соединений для каждой операции: UID/группы в Cluster не синхронизируются с локальным реестром MultiConnect.
+Локальный реестр теряется при завершении worker и не видит подключения других workers или узлов. См. [подключение](multiconnect/setup), [ID, UID и группы](multiconnect/registry), [Cluster-доставка](multiconnect/cluster), [lifecycle и ограничения](multiconnect/lifecycle).

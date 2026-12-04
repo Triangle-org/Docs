@@ -1,14 +1,19 @@
 # Session
 
-`triangle/session` настраивает session handler Localzet Server во время Engine bootstrap. Доступны типы `file`, `mongo`, `redis` и `redis_cluster`; наличие соответствующего PHP extension/Composer клиента необходимо проверять отдельно.
+`triangle/session` подключает конфигурацию сессий к HTTP bootstrap Triangle Engine и предоставляет файловый, Redis, Redis Cluster и MongoDB handlers. Сам компонент задаёт конфигурацию, а API хранения и объект сессии предоставляет HTTP runtime.
 
-Основные параметры находятся в `config/session.php`: `type`, `handler`, `config`, срок жизни и cookie attributes. Для значения по умолчанию данные сохраняются в `runtime/sessions`.
+## Установка
 
-В HTTP обработчике используйте API Request или helper `session()`:
-
-```php
-$userId = session('user_id');
-session(['user_id' => $userId]);
+```bash
+composer require triangle/session
 ```
 
-Это HTTP session integration. Она не является хранилищем состояния WS соединения и не синхронизирует данные между процессами автоматически.
+Пакет требует PHP `^8.1` и `triangle/engine ^9.0`. После установки проверьте, что приложение загружает `config/session.php`; bootstrap компонента применяет настройки, когда Engine передаёт ему объект Server. См. [настройку](/components/session/setup) и [выбор хранилища](/components/session/storage).
+
+## Используйте сессию в запросе
+
+Компонент добавляет функцию `session()` из `src/functions.php`. Без аргументов она возвращает объект сессии текущего запроса; со строковым ключом читает значение, с массивом записывает значения. Также можно получить объект и вызвать методы напрямую. Примеры и подробности API приведены в [работе с данными сессии](/components/session/api).
+
+Для production отдельно настройте [cookie и защиту](/components/session/cookies-security): в частности, включите `secure` при HTTPS и задайте подходящий `same_site`.
+
+Файловое хранилище по умолчанию локально для хоста. Несколько экземпляров приложения должны использовать общее Redis/Mongo хранилище либо другой синхронизированный backend; сам пакет репликацию файлов не выполняет.

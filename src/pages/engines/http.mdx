@@ -1,0 +1,43 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# HTTP Engine
+
+`triangle/engine-http` подключает Triangle Router и Middleware к HTTP-протоколу Localzet Server. Он наследует базовую application-модель Engine, но не создаёт listener и не выбирает deployment topology.
+
+## Совместимость и установка
+
+Release 3.x требует PHP `^8.1`, `ext-curl`, `triangle/engine:^9`, Router 2 и Middleware 2. Пакет конфликтует с Engine WS.
+
+```bash
+composer require triangle/engine-http:^3.0
+```
+
+Listener, протокол HTTP и callback назначаются проектом через его конфигурацию и bootstrap. Для уже созданного Triangle-проекта сохраняйте его entry point и параметры Server; не подменяйте его отдельной конфигурацией из примера.
+
+## Поток запроса
+
+1. Localzet Server принимает и разбирает HTTP-запрос.
+2. HTTP Engine ищет маршрут или fallback, создаёт контекст и запускает route middleware.
+3. Callback возвращает HTTP Response, Engine Response или другой допустимый результат.
+4. Engine передаёт нормализованный ответ connection; исключения попадают в настроенный exception handler.
+
+Маршруты регистрируйте до `Router::collect()`:
+
+```php
+use localzet\Server\Protocols\Http\Response;
+use Triangle\Router;
+
+Router::any('/health', static fn () => new Response(
+    200,
+    ['Content-Type' => 'application/json'],
+    '{"status":"ok"}',
+));
+
+Router::collect([]);
+```
+
+Отдельные руководства описывают [установку](/engines/http/install), [маршруты](/engines/http/routes), [ответы](/engines/http/responses) и [эксплуатацию](/engines/http/security).
+
+## Границы
+
+HTTP framing, timeout-ы, TLS listener и worker lifecycle принадлежат Server. В текущей документации Engine HTTP не объявлен HTTP/2 ingress, gRPC server, HTTP/3 или QUIC transport. Сверяйте поддержку протоколов с [Localzet Server](/current/protocols).

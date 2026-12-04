@@ -1,0 +1,55 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# Исключения и обработчики Engine
+
+Engine предоставляет стандартный `Triangle\Exception\ExceptionHandler` и интерфейс `ExceptionHandlerInterface`. HTTP- и WS-адаптеры передают в обработчик запрос и перехваченное исключение.
+
+## Выбор обработчика
+
+Конфигурация `exception` задаёт класс обработчика по умолчанию под пустым ключом и может переопределять его для конкретного приложения. Например:
+
+```php
+<?php
+
+use Triangle\Exception\ExceptionHandler;
+
+return [
+    '' => ExceptionHandler::class,
+    'api' => App\Exceptions\ApiExceptionHandler::class,
+    'dont_report' => [Triangle\Exception\BusinessException::class],
+];
+```
+
+Имя `api` должно совпадать с именем приложения в маршрутизации. Для плагинов конфигурация может наследовать обработчик из общего раздела. См. текущую конфигурацию своего HTTP/WS-шаблона.
+
+## Собственный обработчик
+
+Класс должен реализовать методы `report(Throwable): void` и `render(Triangle\Engine\Request, Throwable): Triangle\Engine\Response`:
+
+```php
+use Throwable;
+use Triangle\Engine\Request;
+use Triangle\Engine\Response;
+use Triangle\Exception\ExceptionHandlerInterface;
+
+final class ApiExceptionHandler implements ExceptionHandlerInterface
+{
+    public function report(Throwable $throwable): void
+    {
+        // Запишите безопасные диагностические сведения.
+    }
+
+    public function render(Request $request, Throwable $throwable): Response
+    {
+        return new Response(500, ['Content-Type' => 'application/json'], '{"error":"internal_error"}');
+    }
+}
+```
+
+`report()` вызывается отдельно от формирования ответа. Стандартный обработчик не пишет в лог исключения, перечисленные в `exception.dont_report`; по умолчанию туда входит `BusinessException`.
+
+## Debug-режим
+
+Стандартный renderer скрывает текст и stack trace, когда `app.debug` выключен. В debug-режиме подробности включаются в ответ. Не включайте debug для публичного production-сервера и не возвращайте пользователю внутренние пути, ключи или персональные данные.
+
+Подробные рекомендации для HTTP- и WS-ответов находятся в разделе [ошибки и диагностика](/errors).

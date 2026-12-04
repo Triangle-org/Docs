@@ -1,0 +1,93 @@
+# Команды приложения
+
+Triangle Console регистрирует классы из `config/command.php` и PHP-файлы в `app/command`. Класс должен иметь Symfony-совместимое статическое свойство `$defaultName`.
+
+## Регистрация класса
+
+Добавьте класс в конфигурацию:
+
+```php
+<?php
+
+return [
+    App\Command\HealthCommand::class,
+];
+```
+
+Команда наследуется от `localzet\Console\Commands\Command`:
+
+```php
+<?php
+
+namespace App\Command;
+
+use localzet\Console\Commands\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+
+final class HealthCommand extends Command
+{
+    protected static string $defaultName = 'app:health';
+    protected static string $defaultDescription = 'Проверить состояние приложения';
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $output->writeln('OK');
+
+        return self::SUCCESS;
+    }
+}
+```
+
+После загрузки Engine каталог `app/command` обнаруживается автоматически. Проверить регистрацию и запуск можно командами:
+
+```bash
+php master list
+php master app:health
+```
+
+Укажите фактический entry file вместо `master`.
+
+## Генераторы
+
+Встроенные генераторы помогают создать заготовки:
+
+```bash
+php master make:command HealthCommand
+php master make:controller HealthController
+php master make:middleware RequestId
+php master make:model User
+```
+
+Генератор не заменяет проверку namespace, зависимостей и маршрутов созданного класса. После генерации проверьте список команд через `php master list`.
+
+## Команды Illuminate Console
+
+Localzet Console 2.2 предоставляет мост для Illuminate-команд. Передайте контейнер приложения и зарегистрируйте объект команды. Например, команда может выглядеть так:
+
+```php
+<?php
+
+use Illuminate\Console\Command as IlluminateCommand;
+use Illuminate\Container\Container;
+use Triangle\Console;
+
+final class ReportCommand extends IlluminateCommand
+{
+    protected $signature = 'app:report';
+    protected $description = 'Сформировать отчёт';
+
+    public function handle(): int
+    {
+        $this->line('Report is ready');
+
+        return self::SUCCESS;
+    }
+}
+
+$console = (new Console([], false))->useIlluminate(new Container());
+$console->addIlluminateCommand(new ReportCommand());
+$console->run();
+```
+
+Если команде нужны сервисы Laravel, передайте настроенный контейнер или приложение. `false` отключает автоматическую регистрацию встроенных команд в этой вручную собранной консоли.

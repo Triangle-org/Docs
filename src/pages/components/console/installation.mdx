@@ -1,0 +1,37 @@
+# Установка и запуск Console
+
+Triangle Console предназначен для приложения на Engine 9. Установите пакет в корень приложения:
+
+```bash
+composer require triangle/console:^2.0
+```
+
+Эта линия требует PHP 8.4.1 или новее, `triangle/engine:^9.0`, `localzet/console:^2.2`, `symfony/console:^8.1` и `symfony/process:^8.1`. Не смешивайте её с Engine 8 или Localzet Console 1.
+
+## Точка входа
+
+Загрузите Composer autoloader из entry file приложения:
+
+```php
+<?php
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Triangle\Console;
+
+(new Console())->run();
+```
+
+Перед созданием `Console` должна быть загружена конфигурация Triangle Engine: именно тогда компонент обнаруживает команды приложения и плагинов. Если класс используется вне Engine, он завершится исключением; для независимого Symfony CLI используйте `localzet/console` напрямую.
+
+## Проверка установки
+
+Замените `master` на фактическое имя entry file:
+
+```bash
+php master list
+```
+
+Команда выведет список, который собрал текущий граф Composer и конфигурация приложения. Для проверки пакета в его репозитории выполните `composer run check`.
+
+Команды приложения настраиваются в `config/command.php`; подключённые плагины обнаруживаются по правилам Engine. См. [регистрацию команд](/components/console/commands) и [команды плагинов](/components/console/plugins).

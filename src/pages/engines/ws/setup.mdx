@@ -1,0 +1,66 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# Запуск WebSocket Engine
+
+## Требования
+
+Используйте `triangle/engine-ws:^2.0` с Engine 9, Router 2, Middleware 2, PHP `^8.1` и Localzet Server `^7.1`. Пакет конфликтует с `triangle/engine-http`.
+
+```bash
+composer require triangle/engine-ws:^2.0
+composer show triangle/engine-ws triangle/engine localzet/server
+```
+
+## Listener и callbacks
+
+Треугольный WS-шаблон уже содержит конфигурацию и lifecycle — оставьте их. Для ручной интеграции с Localzet Server нужны WebSocket listener и callbacks приложения:
+
+```php
+use localzet\Server;
+use localzet\Server\Protocols\Http;
+use Monolog\Logger;
+use Triangle\Engine\Config;
+use Triangle\Engine\Container;
+use Triangle\Engine\Context;
+use Triangle\Router;
+use Triangle\Ws\App;
+
+Context::init();
+Config::set([
+    'app' => [
+        'plugin_uri' => 'app',
+        'plugin_alias' => 'plugin',
+        'debug' => false,
+        'controller_reuse' => true,
+    ],
+    'container' => new Container(),
+]);
+
+$app = new App(\Triangle\Request::class, new Logger('triangle-ws'));
+Router::any('/echo', static fn () => 'echo:' . (App::request()?->ws_buffer ?? ''));
+Router::collect([]);
+Http::requestClass(\Triangle\Request::class);
+
+$server = new Server('websocket://0.0.0.0:8081');
+$server->count = 1;
+
+$server->onWebSocketConnect = [$app, 'onWebsocketConnect'];
+$server->onMessage = [$app, 'onMessage'];
+$server->onClose = [$app, 'onClose'];
+
+Server::runAll();
+```
+
+Это минимальный standalone-пример с настройками из README пакета. В Triangle-проекте сохраните существующие context, конфигурацию, контейнер, logger, Server limits и регистрацию маршрутов; не заменяйте их значениями примера.
+
+Не копируйте минимальные конфигурационные значения в уже существующий проект: сохраните настроенные logger, container, Server limits и runtime paths.
+
+## Проверка
+
+```bash
+composer validate --strict --no-interaction
+composer test --no-interaction
+composer run test:server7
+```
+
+`test:server7` выполняет отдельную loopback проверку и может требовать условия из `tools/test-server7-local.sh`; откройте скрипт перед запуском. Она не доказывает корректность авторизации вашего приложения.

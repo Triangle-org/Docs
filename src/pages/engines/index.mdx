@@ -1,61 +1,31 @@
-# Движки Triangle Framework
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
 
-Движки — это слои приложений, построенные на основе Triangle Engine. Они предоставляют специализированную функциональность для различных типов приложений.
+# Движки Triangle
 
-## HTTP Engine (`triangle/engine-http`)
+Движок соединяет Triangle Engine с выбранным application protocol. Он адаптирует callbacks Router, Middleware и Request/Response к listener-ам Localzet Server.
 
-HTTP-слой для обработки HTTP-запросов. Является основой для фреймворка `triangle/web`.
+## Выберите один тип приложения
 
-### Возможности
+| Пакет | Назначение | Требования |
+| --- | --- | --- |
+| `triangle/engine-http` 3.x | HTTP-приложения | PHP `^8.1`, `ext-curl`, Engine 9, Router 2, Middleware 2 |
+| `triangle/engine-ws` 2.x | WebSocket-приложения | PHP `^8.1`, Engine 9, Router 2, Middleware 2 |
 
-- Обработка HTTP-запросов и ответов
-- Интеграция с Router и Middleware компонентами
-- Поддержка статических файлов
-- Обработка SSE (Server-Sent Events)
-- Сессии и куки
+Манифесты объявляют `triangle/engine-http` и `triangle/engine-ws` взаимоисключающими. Подключайте их к разным приложениям/dependency graph. Они могут работать на одном deployment только при подходящей конфигурации процессов и сетевых портов.
 
-### Установка
+## Что остаётся на стороне Localzet Server
 
-```bash
-composer require triangle/engine-http
-```
+Server открывает listener, выбирает protocol, обрабатывает сетевой framing, управляет event loop и жизненным циклом workers. Движок принимает готовые HTTP-запросы или WebSocket-события и передаёт их приложению.
 
-### Использование
+Текущая линия документирует HTTP/1.x и WebSocket handshake на Server. HTTP/2, gRPC server, HTTP/3 и QUIC не заявлены как возможности этих адаптеров. mTLS и TLS listener настраиваются на уровне Server и окружения.
 
-HTTP Engine используется как база для создания HTTP-приложений. Подробнее смотрите в документации [Web Framework](/frameworks/web).
+## Руководства
 
-Подробности HTTP-приложения описаны в разделе [Web](/frameworks/web).
-
-## WebSocket Engine (`triangle/engine-ws`)
-
-WebSocket-слой для работы с WebSocket-соединениями. Является основой для фреймворка `triangle/ws`.
-
-### Возможности
-
-- Обработка WebSocket-соединений
-- Управление подключениями
-- Роутинг WebSocket-сообщений
-- Middleware для WebSocket
-
-### Установка
-
-```bash
-composer require triangle/engine-ws
-```
-
-### Использование
-
-WebSocket Engine используется как база для создания real-time приложений. Подробнее смотрите в документации [WS Framework](/frameworks/ws).
-
-Подробности экспериментального WebSocket-приложения описаны в разделе [WS](/frameworks/ws).
-
-## Важно
-
-HTTP и WS — разные application tracks. Composer manifests движков явно запрещают совместную установку `triangle/engine-http` и `triangle/engine-ws` в одном dependency graph. Отдельные приложения могут быть развёрнуты на одном Localzet Server deployment только при подходящей process/network конфигурации.
-
-Используйте:
-- `triangle/engine-http` для HTTP-приложений
-- `triangle/engine-ws` для WebSocket-приложений
-
-Composer constraints и известные ограничения движков приведены в [матрице совместимости](/compatibility).
-
+- [HTTP: установка и bootstrap](/engines/http/install)
+- [HTTP: маршруты и middleware](/engines/http/routes)
+- [HTTP: ответы](/engines/http/responses)
+- [HTTP: безопасность и эксплуатация](/engines/http/security)
+- [WS: listener и bootstrap](/engines/ws/setup)
+- [WS: маршруты и кадры](/engines/ws/messages)
+- [WS: origin и доступ](/engines/ws/security)
+- [Ограничения версий](/compatibility)

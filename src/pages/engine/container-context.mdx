@@ -1,0 +1,43 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# Контейнер и контекст выполнения
+
+## Контейнер
+
+`Triangle\Engine\Container` реализует `Psr\Container\ContainerInterface`. `addDefinitions()` регистрирует фабрики, `get()` получает или создаёт сервис, `has()` проверяет зарегистрированное значение, а `make()` создаёт новый объект с переданными аргументами конструктора.
+
+```php
+use Monolog\Logger;
+use Triangle\Engine\Container;
+
+$container = new Container();
+$container->addDefinitions([
+    Logger::class => static fn (Container $container) => new Logger('api'),
+]);
+
+$logger = $container->get(Logger::class);
+```
+
+Фабрика вызывается с экземпляром контейнера. `get()` кэширует созданный объект в этом контейнере; `make()` предназначен для нового экземпляра. Регистрация фабрик и конфигурация контейнера обычно выполняются bootstrap-кодом приложения.
+
+## Контекст запроса или coroutine
+
+`Triangle\Engine\Context` хранит значения в контексте активного Fiber; для Swoole и Swow используются их coroutine-контексты. Без Fiber/coroutine используется общий ключ контекста процесса. Поэтому в синхронном режиме обработка должна оставаться последовательной, а `Context::destroy()` должен вызываться для каждого запроса или frame. Он удаляет данные текущего контекста; даже если cleanup-callback выбрасывает исключение, запись очищается, а исключение продолжает распространяться.
+
+```php
+use Triangle\Engine\Context;
+
+$traceId = bin2hex(random_bytes(8));
+Context::init();
+Context::set('trace_id', $traceId);
+$traceId = Context::get('trace_id');
+
+Context::onDestroy(static function (): void {
+    // Освободите собственный ресурс контекста, если он был создан.
+});
+Context::destroy();
+```
+
+При завершении HTTP-запроса или WebSocket frame соответствующий Engine вызывает `Context::destroy()`: callbacks выполняются, а данные активного Fiber/coroutine удаляются. Не храните пользовательское состояние в глобальных статических переменных и не полагайтесь на `Context` как на межпроцессное хранилище.
+
+Используйте Database, Redis или другой внешний backend, если состояние должно разделяться между workers или сохраняться после перезапуска.

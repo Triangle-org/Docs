@@ -1,0 +1,32 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# WebSocket Engine
+
+`triangle/engine-ws` адаптирует WebSocket handshake и frame callbacks Localzet Server к Triangle Router и Middleware.
+
+## Совместимость
+
+Ветка 2.x требует PHP `^8.1`, Engine 9, Router 2 и Middleware 2. Engine WS объявляет Composer-конфликт с `triangle/engine-http`; это отдельные application tracks.
+
+Установка:
+
+```bash
+composer require triangle/engine-ws:^2.0
+```
+
+## Жизненный цикл
+
+1. Клиент отправляет handshake HTTP-запрос на `websocket://` listener Server.
+2. Engine WS проверяет `Origin`, dispatch-ит HTTP `GET` route и запускает его middleware.
+3. После успешного upgrade каждый WebSocket frame передаётся route callback.
+4. При закрытии соединения Engine удаляет собственные connection mappings и очищает контекст.
+
+Middleware может отклонить handshake до вызова frame handler. Callback не выполняется только потому, что запрос прошёл handshake.
+
+## Руководства
+
+- [Listener и bootstrap](/engines/ws/setup)
+- [Маршруты, frames и отправка](/engines/ws/messages)
+- [Origin и защита доступа](/engines/ws/security)
+
+Server обрабатывает framing, listener и process lifecycle. Эта линия не заявляет WebSocket over HTTP/2, QUIC или HTTP/3.

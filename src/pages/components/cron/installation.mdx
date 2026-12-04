@@ -1,0 +1,29 @@
+# Установка и конфигурация Cron
+
+Установите компонент в приложение Triangle Engine 9:
+
+```bash
+composer require triangle/cron:^2.0
+```
+
+Компонент требует PHP `^8.1`, `triangle/engine:^9.0` и `localzet/cron:^2.0`. Server 7 входит в граф зависимостей Engine 9.
+
+Создайте `config/cron.php` и верните список задач:
+
+```php
+<?php
+
+return [
+    [
+        'name' => 'cleanup-expired-records',
+        'rule' => '*/5 * * * *',
+        'callback' => static function (): void {
+            // Run a short, non-blocking task.
+        },
+    ],
+];
+```
+
+Обязательны непустые `rule` и `callback`. Поле `name` необязательное и используется как метка задачи. Конфигурация возвращает массив; здесь не используются поля `schedule` или `task`.
+
+При старте управляемого Engine-сервера компонент поднимет отдельный процесс планировщика. Форматы пяти и шести полей разобраны в [руководстве по расписаниям](/components/cron/expressions). Для проверки интеграции в корне репозитория Cron выполните `composer run check`.

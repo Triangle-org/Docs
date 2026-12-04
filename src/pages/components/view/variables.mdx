@@ -1,0 +1,39 @@
+# Переменные и дополнительные шаблоны
+
+`view()` принимает имя шаблона, массив переменных, имя приложения, имя плагина и HTTP status:
+
+```php
+return view(
+    'page',
+    ['title' => 'Triangle', 'status' => 'ready'],
+    'dashboard',
+    null,
+    200,
+);
+```
+
+Подпись helper: `view($template = null, $vars = [], $app = null, $plugin = null, $http_code = 200)`. Его результат — Response Engine.
+
+## Приоритет переменных
+
+Для встроенного `raw` handler значения объединяются в таком порядке:
+
+1. `view.options.vars` из конфигурации;
+2. переменные, присвоенные текущему request через `Triangle\View\Support\View::assign()`;
+3. массив `$vars`, переданный в `view()`.
+
+Поэтому явные значения вызова `view()` перекрывают одноимённые значения request/config. Пример:
+
+```php
+use Triangle\View\Support\View;
+
+View::assign('title', 'Общее значение');
+
+return view('page', ['title' => 'Заголовок страницы']);
+```
+
+## Дополнительные шаблоны для Raw
+
+Встроенный `Raw` handler читает `view.options.pre_renders` и `view.options.post_renders`. Каждый элемент принимает `template` и необязательные `vars`, `app`, `plugin`; перечисленные шаблоны подключаются до и после основного. Эта настройка реализована в `Raw`, поэтому не рассчитывайте на неё при переключении на Blade, Twig или ThinkPHP.
+
+Методы `assign`, `vars`, `addPreRender` и `addPostRender` находятся в `Triangle\View\Support\View` и `Triangle\View\Render\AbstractRender`.

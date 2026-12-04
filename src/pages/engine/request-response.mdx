@@ -1,0 +1,31 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# Request и Response
+
+## Request
+
+`Triangle\Engine\Request` расширяет HTTP Request Localzet Server. Он добавляет метаданные Triangle (`plugin`, `app`, `controller`, `action`) и преобразует загруженные файлы в `Triangle\Engine\File` через метод `file()`.
+
+Методы HTTP-запроса, включая `method()`, `path()` и `header()`, предоставляет базовый Server Request. Дополнительные методы и типы сверяйте с версией `localzet/server`, разрешённой Composer.
+
+Во время обработки приложения Engine хранит текущие connection и Request в `Context`. В наследнике `Triangle\Engine\App` их можно получить через `connection()` и `request()`. Не сохраняйте ссылку на Request между запросами.
+
+## Response
+
+`Triangle\Engine\Response` расширяет HTTP Response Server. Конструктор принимает статус, заголовки и тело. К заголовкам добавляются значения из `app.http_headers`; заголовок, переданный явно, сохраняет приоритет.
+
+```php
+use Triangle\Engine\Response;
+
+return new Response(
+    201,
+    ['Content-Type' => 'application/json'],
+    '{"created":true}',
+);
+```
+
+`file($path)` добавляет файл в ответ и проверяет `If-Modified-Since`. `download($path, $name)` формирует ответ с загрузкой файла и, если задано, добавляет `Content-Disposition`.
+
+Для JSON используйте Engine helper `responseJson($data, $status)` или Response, который предоставляет выбранный движок. Их возвращаемый тип и взаимодействие с helpers Server 7 отличаются; подробности приведены в [совместимости](/compatibility).
+
+HTTP-движок принимает HTTP Response Server без потери статуса, заголовков и тела. Неподдерживаемые типы результата нормализуются по правилам выбранного движка; см. [ответы HTTP](/engines/http/responses).

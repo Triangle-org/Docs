@@ -1,63 +1,26 @@
-# WS — WebSocket-сборка
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
 
-`triangle/ws` — экспериментальный WebSocket-first шаблон Triangle на базе Localzet Server. Его код принимает HTTP WebSocket handshake, выбирает маршрут по URL и передаёт текстовые кадры зарегистрированному обработчику. Это отдельный трек; до выбора проверьте, что приложению нужен именно такой lifecycle.
+# Triangle WS — шаблон WebSocket-приложения
 
-## Фактические границы
+Triangle WS (`triangle/ws`) — отдельный WebSocket-first шаблон на Triangle Engine и адаптере Engine-WS. Используйте его, когда основная работа приложения строится вокруг длительных WebSocket-соединений. Если основа приложения — HTTP и WebSocket нужен как дополнительный endpoint, сначала сравните этот вариант с [HTTP-шаблоном Web](/frameworks/web).
 
-- Шаблон по умолчанию запускает один worker. Несколько worker-процессов требуют отдельного механизма общей координации соединений и рассылки.
-- API `Connection`, автоматические комнаты, session на connection и распределённая рассылка в текущем пакете отсутствуют.
-- `Triangle\Ws\App::sendToAll()` и `sendToGroup()` отправляют кадры через серверные соединения текущего процесса. `sendToGroup()` ограничен URL-путём текущего соединения, а не произвольным именем комнаты.
-- Межпроцессная синхронизация, reconnect и backpressure не предоставляются этим приложением как готовая функция.
-- Engine-WS 2 отклоняет browser handshake с чужого origin по умолчанию. Точные доверенные origins задаются в `config/ws.php`; запросы без `Origin` остаются допустимы для небраузерных клиентов.
+## Текущая конфигурация
 
-WS — экспериментальный трек. Не планируйте горизонтальное масштабирование на основе API, которого нет в коде. Версии компонентов смотрите в [матрице совместимости](/compatibility).
+Манифест требует PHP 8.4.1+, Engine 9, Engine-WS 2, Console 2, Database 2.1 и Events 2. Сервер настроен на один worker и `websocket://0.0.0.0:8080`; этот bind доступен на всех интерфейсах. Для локальной проверки ограничьте доступ и используйте `ws://127.0.0.1:8080`.
 
-## Установка и запуск
+Соединение проходит handshake, проверку origin и route middleware, затем маршрут обрабатывает сообщения-фреймы. Текущая тестовая конфигурация содержит `/echo`: отправленное текстовое сообщение возвращается клиенту.
 
-```bash
-composer create-project triangle/ws my-ws-app
-cd my-ws-app
-cp .env.example .env
-php master start
-```
+## Практические руководства
 
-Шаблон слушает `websocket://0.0.0.0:8080` из `config/server.php`. Для локальной проверки клиент подключается к `ws://127.0.0.1:8080`.
+- [Установка и первый обмен сообщением](/frameworks/ws/install)
+- [Handshake, маршруты и кадры](/frameworks/ws/protocol)
+- [Origin, аутентификация и ограничения масштабирования](/frameworks/ws/security-operations)
 
-Если страница и WebSocket endpoint намеренно используют разные origins, добавьте origin страницы в `config/ws.php`:
+## Ограничения текущей реализации
 
-```php
-<?php
+- Один worker в шаблоне; `sendToAll()` и `sendToGroup()` работают только в пределах процесса.
+- `sendToGroup()` использует URL-путь соединения как группу, а не произвольное имя комнаты.
+- Нет встроенного распределённого broker/fan-out, общей session между узлами, механизма гарантированной доставки или автоматического восстановления соединения.
+- Проверка origin не заменяет аутентификацию и авторизацию пользователя.
 
-return [
-    'allowed_origins' => [
-        'https://app.example.com',
-    ],
-];
-```
-
-Указывайте точные `http://` или `https://` origins и нестандартный порт, если он используется. Не задавайте wildcard для подключений с cookie-аутентификацией.
-
-## Обработчик сообщения
-
-WS маршрут регистрируется в исполняемом `config/route.php`. Сообщение кадра передаётся callback как строка; возвращённое значение отправляется этому соединению:
-
-```php
-<?php
-
-use Triangle\Router;
-use Triangle\Ws\Response;
-
-Router::any('/echo', function (?string $message): Response {
-    return new Response(200, [], $message ?? '');
-});
-```
-
-Клиент:
-
-```js
-const socket = new WebSocket('ws://127.0.0.1:8080/echo')
-socket.onopen = () => socket.send('hello')
-socket.onmessage = (event) => console.log(event.data)
-```
-
-Для сложных обработчиков изучите `Triangle\Ws\App::onWebsocketConnect()`, `onMessage()` и `onClose()` в `triangle/engine-ws`: начальный handshake и последующие кадры проходят через route callback с разным содержимым запроса.
+Сверяйте набор PHP и пакетные версии по [матрице совместимости](/compatibility). Тесты проекта проверяют loopback-handshake, отказ чужого origin и обмен тестовым кадром; они не являются нагрузочными или production-тестами.

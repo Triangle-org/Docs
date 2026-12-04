@@ -1,6 +1,6 @@
 # Совместимость пакетов Triangle
 
-Таблица показывает ограничения Composer и разрешённые линии пакетов по манифестам библиотек, сверенным 4 декабря 2026 года. Это требования зависимостей, но не сертификат совместимости каждого сочетания расширений и окружений. Перед обновлением зафиксируйте lock-файл и запускайте проверки приложения.
+Таблица показывает ограничения Composer по манифестам библиотек, сверенным 5 декабря 2026 года. Это требования зависимостей, но не сертификат совместимости каждого сочетания расширений и окружений. Перед обновлением зафиксируйте lock-файл и запускайте проверки приложения.
 
 ## Runtime и движки
 
@@ -17,12 +17,12 @@
 | --- | --- | --- | --- |
 | Router | `triangle/router` | `^8.1` | Engine `^8.1` или `^9.0`. |
 | Middleware | `triangle/middleware` | `^8.1` | Engine `^8.1` или `^9.0`, Router 2. |
-| Database | `triangle/database` | `^8.2` | Engine 9 и Illuminate Database/Pagination/Events 12. |
+| Database | `triangle/database` | `^8.2` | Engine 9 и Illuminate Database/Pagination/Events 12 или 13. |
 | Session | `triangle/session` | `^8.1` | Engine 9. |
 | View | `triangle/view` | `^8.1` | Engine `^8.1` или `^9.0`; интеграция шаблонизаторов зависит от выбранного адаптера. |
 | Events | `triangle/events` | `^8.1` | Engine 9. |
 | Cron | `triangle/cron` | `^8.1` | Engine 9 и Localzet Cron 2. |
-| Console | `triangle/console` | `^8.4.1` | Engine 9, Localzet Console `^2.2`, Symfony Console и Process 8. |
+| Console | `triangle/console` | `^8.4.1` | Engine 9, Localzet Console `^2.2`, Symfony Console и Process 8. Для `build:bin` нужен отдельно проверенный SHA-256 runtime. |
 
 Компоненты можно подключать отдельно, если приложение удовлетворяет их прямым зависимостям. При замене роутера, middleware или другого слоя проверьте его контракт с Engine и конкретным приложением.
 
@@ -45,7 +45,7 @@ Web, Web-Managed и Full имеют разные Composer package name. Пере
 | --- | --- | --- |
 | `triangle/oauth` | `^8.2`, Engine 9, Localzet HTTP 3 | Возможности провайдеров могут требовать дополнительные расширения или пакеты. Используйте отдельную конфигурацию credentials для каждой среды. |
 | `triangle/media` | `^8.1`, Engine 9, `ext-curl`, `ext-imagick` | Запись идёт в `image_path`; удалённые URL ограничены HTTP(S), публичными IP и размером, обработка ограничивает пиксели и кадры. |
-| `triangle/pusher` | `^8.1`, Engine 9, Router 2 | Прототип; конфигурация отключена по умолчанию, готовый production pipeline push-событий не заявлен. |
+| `triangle/pusher` | `^8.1`, Engine 9, Router 2 | Ограниченный поднабор Pusher Channels: WebSocket v7 и подписанный single-event HTTP trigger. Реестр привязан к одному worker; часть API Pusher не реализована. |
 | `triangle/multiconnect` | `^8.1`, Localzet Server 7 | Локальный реестр ограничен worker-процессом. Не считайте межпроцессную доставку или failover гарантированными без установленного и отдельно проверенного адаптера Localzet Cluster. |
 
 ## Как читать ограничения

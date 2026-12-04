@@ -1,43 +1,44 @@
-# OAuth plugin
+# OAuth — вход через внешних провайдеров
 
-`triangle/oauth` содержит OAuth-адаптеры. Пакет возвращает адаптер провайдера или HTTP-ответ перенаправления из `authenticate()`. Это библиотека для интеграции в приложение; конкретные маршруты, callback и хранение сессии настраивает приложение.
+`triangle/oauth` предоставляет адаптеры OAuth и OpenID для приложений Triangle. Он помогает сформировать переход к провайдеру и обработать ответ его адаптером. Маршруты приложения, проверка пользователя, сессия и решение о выдаче доступа остаются ответственностью интегрирующего приложения.
 
-## Совместимость и установка
+## Установка и совместимость
 
-Пакет требует PHP `^8.2`, `localzet/http ^2` и `triangle/engine ^8.1`; также необходимы `ext-curl`, `ext-json` и `ext-mbstring`. Совместимость фиксируется в [матрице](/compatibility).
+Пакет опубликован в Packagist. Установите его командой:
 
 ```bash
 composer require triangle/oauth
 ```
 
-## Конфигурация и создание адаптера
+Требуются PHP 8.2+, Triangle Engine 9, `localzet/http` 3, а также расширения `curl`, `json` и `mbstring`. Для некоторых провайдеров могут требоваться дополнительные расширения; проверьте манифест и документацию соответствующего адаптера.
 
-`Triangle\OAuth\OAuth` принимает конфигурационный массив или путь к PHP-файлу, возвращающему массив. Для провайдера задайте `enabled`, ключи и callback-параметры. Точные поля зависят от адаптера:
+## Первый запуск
 
 ```php
+use Triangle\Engine\Response;
 use Triangle\OAuth\OAuth;
 
 $oauth = new OAuth([
-    'callback' => 'https://example.test/auth/callback',
+    'callback' => 'https://app.example.test/auth/provider/callback',
     'providers' => [
         'GitHub' => [
             'enabled' => true,
             'keys' => [
-                'id' => env('GITHUB_CLIENT_ID'),
-                'secret' => env('GITHUB_CLIENT_SECRET'),
+                'id' => getenv('GITHUB_CLIENT_ID'),
+                'secret' => getenv('GITHUB_CLIENT_SECRET'),
             ],
         ],
     ],
 ]);
 
 $result = $oauth->authenticate('GitHub');
+if ($result instanceof Response) {
+    return $result;
+}
+
+$profile = $result->getUserProfile();
 ```
 
-`authenticate()` может вернуть `Triangle\Engine\Response` с redirect на провайдера либо экземпляр адаптера. После callback приложение должно снова создать адаптер с тем же хранилищем, обработать callback через `authenticate()` и только затем читать токен/профиль средствами конкретного адаптера. Интерфейсы не одинаковы для всех провайдеров; сверяйте их классы в исходном репозитории.
+`authenticate()` возвращает redirect-ответ при начале входа либо адаптер. При callback приложение должно снова вызвать OAuth для того же провайдера и корректно обработать результат адаптера. Проверьте контракт конкретного провайдера: набор методов и ответов может различаться.
 
-## Безопасность
-
-- Храните client secrets вне исходного кода и не журналируйте access/refresh tokens.
-- Используйте HTTPS для callback в production.
-- Реализуйте CSRF `state` и постоянное хранилище OAuth-состояния на стороне приложения. Пакет принимает `StorageInterface`, но автоматически не подключает Web session.
-- Проверьте список и фактическую реализацию провайдера до использования; наличие класса не означает актуальность OAuth endpoints стороннего сервиса.
+Практические разделы: [конфигурация](oauth/setup), [поток авторизации](oauth/flow), [хранилище и состояние](oauth/storage), [провайдеры и безопасность](oauth/security).

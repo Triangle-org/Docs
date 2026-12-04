@@ -1,0 +1,47 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# Установка HTTP Engine
+
+## Требования
+
+Для ветки Engine HTTP 3.x нужны:
+
+- PHP `^8.1`, `ext-curl`;
+- `triangle/engine:^9.0`;
+- Triangle Router `^2` и Middleware `^2`;
+- Localzet Server `^7.1`, который устанавливается через Engine.
+
+Добавьте пакет в проект:
+
+```bash
+composer require triangle/engine-http:^3.0
+composer show triangle/engine-http triangle/engine localzet/server
+```
+
+Engine HTTP объявляет Composer-конфликт с `triangle/engine-ws`; не устанавливайте оба адаптера в один dependency graph.
+
+## Подключение к приложению
+
+Используйте entry point и `config/server.php`, поставляемые выбранным Triangle-шаблоном. В конфигурации listener должен использовать HTTP protocol Localzet Server, а application handler — HTTP App движка. Сам пакет не предоставляет универсальную CLI-команду старта.
+
+Маршруты регистрируются до построения Router dispatcher:
+
+```php
+use localzet\Server\Protocols\Http\Response;
+use Triangle\Router;
+
+Router::any('/health', static fn () => new Response(200, ['Content-Type' => 'text/plain'], 'ok'));
+Router::collect([]);
+```
+
+Путь listener, порт и число workers задавайте в конфигурации приложения, исходя из окружения. Убедитесь, что у процесса есть доступ к runtime/logs и что listener не открыт в обход ожидаемого reverse proxy.
+
+## Проверка после установки
+
+```bash
+composer validate --strict --no-interaction
+composer run test --no-interaction
+composer audit --no-interaction --abandoned=report
+```
+
+Текущий package suite проверяет совместимость Server Response и loopback HTTP через Server 7. Он не заменяет тесты вашего routing, middleware, авторизации и TLS deployment.

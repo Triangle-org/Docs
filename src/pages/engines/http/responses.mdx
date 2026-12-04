@@ -1,0 +1,27 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# HTTP-ответы
+
+## Типы результата
+
+HTTP Engine сохраняет статус, заголовки и тело `localzet\Server\Protocols\Http\Response`. `Triangle\Engine\Response` расширяет Server response и добавляет методы работы с файлами и метаданные исключения.
+
+```php
+use Triangle\Engine\Response;
+
+return new Response(201, ['Content-Type' => 'application/json'], '{"created":true}');
+```
+
+Другие значения нормализуются HTTP Engine в ответ со статусом `200` и строковым телом. Если приложению важны статус или заголовки, возвращайте явный Response вместо scalar/string.
+
+## JSON
+
+`responseJson($data, $status)` из Engine формирует JSON Response. Глобальные helpers Server 7 имеют собственный контракт; для перехода между ними используйте [таблицу совместимости](/compatibility) и не полагайтесь на совпадение имён.
+
+## Файлы
+
+`Triangle\Engine\Response::file($path)` добавляет файл и учитывает `If-Modified-Since`; `download($path, $downloadName)` формирует скачивание. Передавайте доверенный путь, проверяйте доступ пользователя к файлу и не строьте filesystem path напрямую из непроверенного URL.
+
+## Исключения
+
+Exception handler может вернуть Engine Response и связать его с исходным исключением. Выставляйте production status и безопасное сообщение; stack trace оставляйте в закрытом логе. Подробнее: [ошибки и диагностика](/errors).

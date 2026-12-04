@@ -1,0 +1,49 @@
+# Query builder, схема и транзакции
+
+Database использует query builder и Schema Builder из Illuminate. Методы `Manager` доступны через обёртку `Triangle\Database\Manager`; базовый класс модели также предоставляет обычные Eloquent-запросы.
+
+## Запрос через модель
+
+```php
+$activeUsers = User::query()
+    ->where('active', true)
+    ->orderBy('id')
+    ->get();
+```
+
+Передавайте значения через bindings или builder, а не объединяйте пользовательский ввод с текстом SQL. Query builder экранирует значения параметров; имена колонок и SQL-фрагменты всё равно должны быть из доверенного набора.
+
+## Создайте таблицу в тесте или миграционном инструменте
+
+В тесте компонент проверяет создание схемы через `Manager::schema()`:
+
+```php
+use Illuminate\Database\Schema\Blueprint;
+use Triangle\Database\Manager;
+
+Manager::schema()->create('entries', static function (Blueprint $table): void {
+    $table->increments('id');
+    $table->string('name');
+});
+```
+
+Этот фрагмент показывает API Schema Builder, но не является миграционным runner-ом. Используйте его в тесте или в отдельной контролируемой миграции. Не запускайте `create()` без проверки существования схемы на каждом старте приложения.
+
+## Объедините изменения транзакцией
+
+`Manager` наследует транзакционные методы Illuminate Capsule:
+
+```php
+use Triangle\Database\Manager;
+
+Manager::transaction(static function (): void {
+    User::query()->create(['name' => 'Grace Hopper', 'email' => 'grace@example.test']);
+    AuditEntry::query()->create(['action' => 'user.created']);
+});
+```
+
+Исключение из callback приводит к откату транзакции средствами используемого драйвера. Учитывайте ограничения транзакций конкретной СУБД; не выполняйте внутри транзакции долгие сетевые запросы или работу с очередью.
+
+## Выберите соединение
+
+Bootstrap добавляет именованные соединения из `connections`. Для конкретного запроса используйте интерфейс Illuminate connection manager; модели могут выбрать именованное соединение через `$connection`. Сами credentials и список драйверов описаны в [настройке соединений](/components/database/drivers).

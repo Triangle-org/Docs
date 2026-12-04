@@ -1,13 +1,26 @@
 # Console
 
-`triangle/console` подключает консольную интеграцию Triangle поверх `localzet/console` и Engine. Пакет требует PHP `^8.2`; точный набор команд зависит от собранного application template и установленных пакетов.
+`triangle/console` подключает команды приложения и плагинов к Triangle Engine. Компонент использует Localzet Console и Symfony Console; он также может регистрировать команды Illuminate Console.
 
-## Проверка команд
+Для текущей линии нужны PHP 8.4.1+, Triangle Engine 9, Localzet Console 2.2 и Symfony Console/Process 8.1. Этот пакет несовместим с графом зависимостей Engine 8 и Localzet Console 1.
 
-```bash
-php master list
-```
+## Документация
 
-Команды запуска сервера (`start`, `stop`, `status`, `reload`, `connections`) относятся к runtime Localzet/Triangle. Генераторы и plugin-команды доступны только если их добавляет установленная версия `triangle/console`. Используйте вывод `list` как фактический перечень в конкретном проекте.
+- [Установка и запуск](/components/console/installation)
+- [Создание и регистрация команд](/components/console/commands)
+- [Команды плагинов](/components/console/plugins)
+- [Сборка PHAR и бинарников](/components/console/packaging)
+- [Диагностика регистрации команд](/components/console/diagnostics)
 
-Для ручного подключения пакета сверяйте его constraints в [матрице совместимости](/compatibility). Symfony Console и Process — прямые зависимости пакета.
+## Что входит
+
+- чтение команд из `config/command.php`, `app/command` и включённых плагинов;
+- генераторы приложений, плагинов, команд, контроллеров, middleware и моделей;
+- регистрация команд Illuminate Console;
+- команды сборки PHAR и бинарного пакета.
+
+Список конкретного приложения зависит от установленных пакетов и включённых плагинов. Выполните `php <entrypoint> list`, чтобы увидеть команды, доступные в текущем проекте. Если команда не появилась, проверьте условия загрузки в [разделе диагностики](/components/console/diagnostics).
+
+## Проверки и версии
+
+В корне репозитория компонента запускайте `composer run check`. Совместимость с PHP и связанный набор пакетов указаны в [матрице совместимости](/compatibility).

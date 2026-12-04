@@ -1,0 +1,41 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# WS: handshake, маршруты и WebSocket-кадры
+
+## Путь соединения
+
+1. Клиент отправляет HTTP Upgrade request с путём, заголовком `Origin` (если есть) и WebSocket handshake-заголовками.
+2. Engine-WS проверяет origin и находит маршрут для пути соединения.
+3. Middleware маршрута выполняется до upgrade и может отклонить handshake HTTP-ответом.
+4. После открытия соединения `onMessage()` получает очередной frame, переносит payload в `Triangle\Request::$ws_buffer` и вызывает сохранённый обработчик маршрута.
+5. Строковый результат callback отправляется как payload ответа. `onClose()` очищает состояние закрытого соединения.
+
+Не путайте handshake с передачей сообщений: handshake — HTTP-запрос, кадры после upgrade идут по WebSocket-соединению.
+
+## Пример маршрута
+
+В `config/route.php` шаблона задан callback:
+
+```php
+use Triangle\Response;
+use Triangle\Router;
+
+Router::any('/echo', static function (?string $message): Response {
+    return new Response(200, [], $message ?? '');
+});
+```
+
+Подключайтесь на URL `/echo`; тестовый клиент отправляет `ping` и получает `ping`. Для собственных маршрутов задайте валидируемый формат сообщения, ограничьте payload, обрабатывайте некорректный ввод и не используйте данные фрейма до проверки пользователя и полномочий.
+
+## Callback адаптера
+
+Низкоуровневый цикл Engine-WS подключает `Triangle\Ws\App::onWebsocketConnect()`, `onMessage()` и `onClose()` к callbacks Localzet Server. В полном Triangle WS-приложении эти callbacks уже настроены в `config/server.php`; обычно достаточно менять route и прикладную логику. Для ручной интеграции сверяйте bootstrap, request class и Router с [README Engine-WS](https://github.com/Triangle-org/Engine-WS/blob/main/README.ru.md).
+
+## Отладка
+
+- **Handshake отвечает 403:** проверьте `Origin` и точный allowlist в `config/ws.php`.
+- **Handshake проходит, но ответного кадра нет:** проверьте маршрут и то, что callback возвращает поддерживаемый `Response`/строковый payload.
+- **Изменения обработчика не видны:** проверьте, какой конфиг и код загрузил процесс; сверяйте логи и перезапустите сервер способом, который соответствует установленной версии Console.
+- **Проблема только на большом сообщении:** сопоставьте размер payload с лимитами WebSocket протокола и сервера; лимиты приложения надо определить явно.
+
+Следующее: [безопасность и эксплуатационные ограничения](/frameworks/ws/security-operations).

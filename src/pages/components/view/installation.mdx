@@ -1,0 +1,37 @@
+# Установка и выбор renderer
+
+Установите пакет в приложение на Triangle Engine:
+
+```bash
+composer require triangle/view:^2.1
+```
+
+Манифест компонента разрешает Engine `^8.1` и `^9.0`. Установщик `Triangle\View\Install::install()` копирует `view.php` в каталог конфигурации, только если файл там ещё не существует; он не перезаписывает настройки приложения.
+
+## Конфигурация
+
+Начальная конфигурация использует `raw` и расширение `phtml`:
+
+```php
+<?php
+
+return [
+    'handler' => Triangle\View\Render\Raw::class,
+    'options' => [
+        'view_suffix' => 'phtml',
+        'vars' => [],
+    ],
+];
+```
+
+Переменная окружения `VIEW_HANDLER` выбирает handler: `raw`, `blade`, `twig` или `think`. Для Blade, Twig и ThinkPHP установите соответствующий Composer-пакет отдельно; список optional адаптеров приведён в [composer.json Triangle View](https://github.com/Triangle-org/View/blob/main/composer.json).
+
+## Первый рендер
+
+Если `dashboard` — имя текущего приложения, шаблон `page` будет искаться в `app/dashboard/view/page.phtml`:
+
+```php
+return view('page', ['title' => 'Dashboard'], 'dashboard');
+```
+
+Функция возвращает Response Engine. Пути шаблонов и переменные описаны в следующих разделах: [путь и расширение](/components/view/templates), [переменные](/components/view/variables) и [безопасный вывод](/components/view/security).

@@ -1,0 +1,17 @@
+# MultiConnect: доставка через Cluster
+
+Для отправки между worker-процессами или узлами есть отдельный `ClusterConnectionManager`. Он делегирует публичному классу `localzet\Cluster\Client`; для него необходим пакет Localzet Cluster, иначе конструктор выбросит `LogicException`.
+
+```php
+use Triangle\MultiConnect\ClusterConnectionManager;
+
+$cluster = new ClusterConnectionManager();
+$cluster->sendToUid('user-42', ['event' => 'notice', 'text' => 'Готово']);
+$cluster->sendToGroup('room-7', ['event' => 'message', 'text' => 'Привет']);
+```
+
+У Cluster отдельно настройте процессы Register, Gateway и Business, адреса и секреты согласно его документации. Приведённый адаптер не запускает Cluster и не переносит автоматически локальные записи `ConnectionManager` в распределённый индекс.
+
+Поведение результатов отличается от локального менеджера: `sendToClient()` возвращает результат Cluster-вызова; `sendToGroup()` может вернуть `bool|null`; `sendToUid()` и `sendToAll()` возвращают `void`. Эти методы не дают счётчик фактически получивших сообщение клиентов. Реакция на недоступность Cluster и повторная доставка должны быть обработаны приложением.
+
+Совместимость по PHP также различается: базовый MultiConnect допускает PHP 8.1+, тогда как используемый Cluster пакет требует PHP 8.2+. Планируйте версию runtime по полному набору зависимостей.

@@ -1,0 +1,58 @@
+{/* Copyright © 2016-2026 Localzet Group. All rights reserved. */}
+
+# WS: установка и первый обмен сообщением
+
+## Требования
+
+Нужны PHP 8.4.1+, Composer и расширения, необходимые зафиксированным зависимостям. `triangle/ws` требует Engine 9, Engine-WS 2, Console 2, Database 2.1 и Events 2.
+
+## Получение шаблона
+
+Клонируйте исходный проект и установите зависимости:
+
+```bash
+git clone https://github.com/Triangle-org/WS.git my-ws-app
+cd my-ws-app
+composer install
+cp .env.example .env
+```
+
+Проверьте PHP-платформу и зависимости:
+
+```bash
+php -v
+composer check-platform-reqs
+```
+
+## Локальный запуск
+
+В `config/server.php` listener по умолчанию использует `websocket://0.0.0.0:8080`. Для локального запуска рекомендуется ограничить bind loopback-подключениями:
+
+```bash
+SERVER_LISTEN='websocket://127.0.0.1:8080' php master start
+```
+
+Подключитесь клиентом к `ws://127.0.0.1:8080/echo` и отправьте текст `ping`. Маршрут `config/route.php` возвращает полученный текст. Для браузера используйте консоль разработчика:
+
+```javascript
+const socket = new WebSocket('ws://127.0.0.1:8080/echo')
+socket.onopen = () => socket.send('ping')
+socket.onmessage = ({ data }) => console.log(data)
+socket.onerror = (error) => console.error(error)
+```
+
+Ожидаемое сообщение от сервера — `ping`. Это пример route callback и smoke-сценарий, не прикладной протокол с авторизацией или схемой данных.
+
+## Проверки шаблона
+
+Остановите вручную запущенный сервер и выполните:
+
+```bash
+composer test
+```
+
+Script последовательно проверяет конфигурационную совместимость, CLI smoke и реальный loopback WebSocket handshake/обмен кадром. Это не заменяет проверку TLS-прокси, многопроцессной доставки, устойчивости к нагрузке и целевой production-конфигурации.
+
+## Остановка и диагностика
+
+Управление сервером выполняется через `master`; точные CLI-команды зависят от установленного Triangle Console. Для диагностики проверьте listener, логи и конфигурацию `config/server.php`. Если WebSocket не открывается в браузере, сравните Origin страницы с Origin endpoint и изучите [политику origin и безопасность](/frameworks/ws/security-operations).

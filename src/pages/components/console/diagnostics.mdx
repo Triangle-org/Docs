@@ -1,0 +1,40 @@
+# Диагностика команд
+
+Проверяйте регистрацию команд через список Symfony Console:
+
+```bash
+php master list
+php master help app:health
+php master app:health
+```
+
+Замените `master` на entry file своего приложения. `list` показывает команды, которые реально зарегистрировались при запуске; `help` показывает описание и аргументы выбранной команды.
+
+## Команда не отображается
+
+1. Проверьте, что Composer autoloader загружен и пакет `triangle/engine` установлен. Класс `Triangle\Console` не работает без Engine.
+2. Убедитесь, что конфигурация Engine загружена до `new Console()`. Без неё компонент не читает `config/command.php` и не ищет классы в каталогах приложения и плагинов.
+3. Для класса в `config/command.php` проверьте PSR-4 autoload, существование класса и статическое свойство `$defaultName`.
+4. Для команды плагина проверьте, что плагин включён и загружает ожидаемый каталог `app/command` или свой массив `command`.
+5. Запустите `php master list` повторно после изменения конфигурации и убедитесь, что запускается нужный entry file.
+
+Если ошибка связана с разрешением версий, проверьте установленные пакеты и ограничения PHP:
+
+```bash
+composer show triangle/console triangle/engine localzet/console symfony/console
+php -v
+```
+
+Текущая версия компонента требует PHP 8.4.1+, Engine 9 и Localzet Console 2.2+. См. [установку и совместимость](/components/console/installation). Для пакета разработчика выполните `composer run check` в корне репозитория компонента.
+
+### Частые причины
+
+| Симптом | Что проверить |
+| --- | --- |
+| Исключение о недоступном Engine | Установлены ли `triangle/engine` и его зависимости |
+| Команда есть в конфигурации, но не в `list` | Загружена ли конфигурация Engine до создания `Console` |
+| Ошибка `нет defaultName` | Добавлено ли непустое `protected static string $defaultName` |
+| Команда плагина не найдена | Включён ли плагин, верен ли namespace и каталог команд |
+| Composer сообщает о конфликте PHP | Сверьте `php -v` и ограничения `composer.json` |
+
+Быстрые ссылки: [создание и регистрация](/components/console/commands), [команды плагинов](/components/console/plugins), [установка](/components/console/installation).

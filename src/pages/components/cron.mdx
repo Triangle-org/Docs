@@ -1,21 +1,11 @@
 # Cron
 
-`triangle/cron` регистрирует периодические callback-задачи через `localzet/cron` и запускает их как отдельный Localzet Server endpoint. Пакет входит в зависимости Web-сборки; WS-сборка не включает его по умолчанию.
+`triangle/cron` подключает периодический планировщик Localzet Cron к приложению на Triangle Engine как отдельный сервер с одним worker. Задания описываются в `config/cron.php` и регистрируются при запуске Engine.
 
-Задачи задаются массивом `config/cron.php`. Поля, которые читает текущий `triangle/cron`:
+## Руководства
 
-```php
-<?php
+- [Установка и конфигурация](/components/cron/installation)
+- [Формат расписания](/components/cron/expressions)
+- [Запуск, worker и ограничения](/components/cron/lifecycle)
 
-return [
-    [
-        'name' => 'cleanup',
-        'rule' => '0 * * * *',
-        'callback' => static function (): void {
-            // Perform a short recurring task.
-        },
-    ],
-];
-```
-
-Для исполнения Cron должен быть включён в bootstrap приложения и запущен через штатный master lifecycle. В конфигурации компонента нет полей `schedule` или `task`; расписание передаётся в `rule`, задача — в `callback`.
+Пакет версии 2.x рассчитан на PHP 8.1+, Engine 9 и Localzet Cron 2.0; Engine 9 использует Server 7. Приложения на Engine 8 / Server 4 должны оставаться на Triangle Cron 1.x.

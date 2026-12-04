@@ -1,23 +1,12 @@
 # View
 
-`triangle/view` выбирает renderer из `config/view.php`. Встроенный renderer `raw` доступен без дополнительного пакета; Twig, Blade и ThinkPHP template adapters подключаются optional Composer-зависимостями.
+`triangle/view` рендерит шаблоны через встроенный PHP-обработчик или optional адаптеры Blade, Twig и ThinkPHP. `view()` возвращает HTTP Response Engine; каталог и расширение шаблона определяются текущим приложением и настройками.
 
-Настройка шаблона:
+## Руководства
 
-```php
-return [
-    'handler' => Triangle\View\Render\Raw::class,
-    'options' => [
-        'view_suffix' => 'phtml',
-        'vars' => [],
-    ],
-];
-```
+- [Установка и выбор renderer](/components/view/installation)
+- [Пути и файлы шаблонов](/components/view/templates)
+- [Переменные и pre/post render](/components/view/variables)
+- [Безопасность вывода](/components/view/security)
 
-В приложении используйте helper `view()`:
-
-```php
-return view('index', ['title' => 'Triangle']);
-```
-
-Фактические пути и поведение renderer зависят от шаблона, приложения и выбранной реализации. Сам пакет не требует Twig/Blade/ThinkPHP; подключайте только используемый adapter.
+Пакет поддерживает PHP 8.1+ и Triangle Engine 8.1 или 9. Для новых приложений Engine 9 работает с Server 7. Сам пакет не устанавливает сторонний шаблонизатор.
