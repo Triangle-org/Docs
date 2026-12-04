@@ -1,51 +1,57 @@
 # Совместимость пакетов Triangle
 
-Здесь собраны PHP-ограничения и основные зависимости, объявленные пакетами Triangle. Это описание требований Composer, а не сертифицированная матрица совместимости: перед обновлением приложения проверяйте lock-файл и выполняйте тесты затронутых пакетов.
+Таблица показывает ограничения Composer и разрешённые линии пакетов по манифестам библиотек, сверенным 4 декабря 2026 года. Это требования зависимостей, но не сертификат совместимости каждого сочетания расширений и окружений. Перед обновлением зафиксируйте lock-файл и запускайте проверки приложения.
 
-## Runtime и основные пакеты
+## Runtime и движки
 
-| Пакет / роль | Composer package | PHP | Основные зависимости и ограничения |
+| Пакет / роль | Composer package | PHP | Основные требования и границы |
 | --- | --- | --- | --- |
-| Localzet Server | `localzet/server` | `>=8.1` | Асинхронный runtime и сетевые протоколы; Triangle Engine 8 требует Server 4.x |
-| Engine | `triangle/engine` | `^8.1` | Server `^4`, Monolog 2, PSR Container 1 или 2, Symfony Translation и Cache 6.4; обязательны `ext-intl` и `ext-json` |
-| HTTP Engine | `triangle/engine-http` | `^8.1` | Engine 8, Router 2, Middleware 2; требуется `ext-curl`; несовместим в одном Composer dependency graph с WS Engine |
-| WebSocket Engine | `triangle/engine-ws` | `^8.1` | Engine 8.1, Router 2, Middleware 2; несовместим в одном Composer dependency graph с HTTP Engine |
-| Router | `triangle/router` | `^8.1` | Engine `^8.1` |
-| Middleware | `triangle/middleware` | `^8.1` | Engine `^8.1`, Router 2 |
-| Database | `triangle/database` | `^8.2` | Engine 8.1, Illuminate Database/Pagination/Events 11, Symfony VarDumper 7 |
-| Session, View, Events | `triangle/session`, `triangle/view`, `triangle/events` | `^8.1` | Зависимость от Engine 8.1; View также использует dev-инструменты Rector и PHPStan |
-| Cron | `triangle/cron` | `^8.1` | Engine 8.1, Events 1, Localzet Cron 1 |
-| Console | `triangle/console` | `^8.2` | Engine 8.1, Localzet Console 1.1, Symfony Console и Process 7.1 |
+| Серверный runtime | `localzet/server` | `^8.1` | Событийный runtime, процессы и сетевые протоколы. Актуальная линия Triangle Engine 9 требует Server `^7.1`. |
+| Ядро | `triangle/engine` | `^8.1` | Server `^7.1`, Monolog 3, PSR Container 1 или 2, Symfony Translation и Cache 6.4; нужны `ext-intl` и `ext-json`. |
+| HTTP Engine | `triangle/engine-http` | `^8.1` | Engine `^9.0`, Router 2, Middleware 2 и `ext-curl`. |
+| WebSocket Engine | `triangle/engine-ws` | `^8.1` | Engine `^9.0`, Router 2 и Middleware 2. HTTP Engine и WS Engine конфликтуют и не устанавливаются в один Composer dependency graph. |
 
-В lock-файлах Web, WS, Full и Web-Managed сейчас разрешены `triangle/console 1.3.27` и `localzet/console 1.1.9`. В этих сборках Symfony Clock/String зафиксированы на 7.4.21/7.4.22: эта ветка поддерживает минимальный PHP 8.2, заявленный шаблонами.
+## Компоненты
+
+| Компонент | Composer package | PHP | Основные требования |
+| --- | --- | --- | --- |
+| Router | `triangle/router` | `^8.1` | Engine `^8.1` или `^9.0`. |
+| Middleware | `triangle/middleware` | `^8.1` | Engine `^8.1` или `^9.0`, Router 2. |
+| Database | `triangle/database` | `^8.2` | Engine 9 и Illuminate Database/Pagination/Events 12. |
+| Session | `triangle/session` | `^8.1` | Engine 9. |
+| View | `triangle/view` | `^8.1` | Engine `^8.1` или `^9.0`; интеграция шаблонизаторов зависит от выбранного адаптера. |
+| Events | `triangle/events` | `^8.1` | Engine 9. |
+| Cron | `triangle/cron` | `^8.1` | Engine 9 и Localzet Cron 2. |
+| Console | `triangle/console` | `^8.4.1` | Engine 9, Localzet Console `^2.2`, Symfony Console и Process 8. |
+
+Компоненты можно подключать отдельно, если приложение удовлетворяет их прямым зависимостям. При замене роутера, middleware или другого слоя проверьте его контракт с Engine и конкретным приложением.
 
 ## Приложения и шаблоны
 
-| Приложение | Composer package | PHP | Состав |
+| Приложение | Composer package | PHP | Состав и состояние |
 | --- | --- | --- | --- |
-| Web | `triangle/web` | `^8.2` | Engine 8.1, HTTP Engine 2, Console 1.3, Database 1, Session 1, View 2, Events 1; требуется `ext-curl` |
-| [Web-Managed](/frameworks/web-managed) | `triangle/web-managed` | `^8.2` | Вариант HTTP-шаблона; использует Engine 8, HTTP Engine 2 и View 1.1 |
-| [Full](/frameworks/full) | `triangle/full` | `^8.2` | Исходный шаблон приложения с интерфейсом административной панели |
-| WS | `triangle/ws` | `^8.2` | Engine 8.1, WS Engine 1.1, Console 1.3, Database 1, Events 1 |
-| Maestro | `triangle/maestro` | `^8.2` | Требует Engine `6.x-dev`; несовместимость с текущей линией Engine 8 не устранена, остаётся прототипом |
-| Metronic | `triangle/web` | `^8.2` | Архивная сборка на Engine 5.3; не смешивайте её зависимости с актуальными Web/WS пакетами |
+| [Web](/frameworks/web) | `triangle/web` | `^8.4.1` | Engine 9, HTTP Engine 3, Console 2, Database 2, Session 2, View 2 и Events 2. Требует `ext-curl`. |
+| [Web-Managed](/frameworks/web-managed) | `triangle/web-managed` | `^8.4.1` | Управляемая сборка на тех же основных линиях HTTP-компонентов, что и Web. |
+| [Full](/frameworks/full) | `triangle/full` | `^8.4.1` | Полный шаблон приложения с административным интерфейсом; основные компоненты совпадают с Web. |
+| [WS](/frameworks/ws) | `triangle/ws` | `^8.4.1` | Engine 9, Engine-WS 2, Console 2, Database 2.1 и Events 2. Экспериментальный WebSocket-first шаблон; текущая конфигурация использует один worker. |
+| Maestro | `triangle/maestro` | `^8.2` | Прототип на Engine `6.x-dev`; не совместим с актуальным Engine 9 и не готов к использованию как production proxy. |
+| Metronic | архивный проект | `^8.2` | Историческая сборка на Engine 5.3, выведена из активной разработки. |
 
-Web, Web-Managed и Full объявляют разные Composer package name. Команда `composer create-project triangle/web` устанавливает основной Web-шаблон. Установка Web-Managed и Full через Packagist возможна после их публикации; до этого используйте исходные репозитории.
+Web, Web-Managed и Full имеют разные Composer package name. Перед установкой проверьте, что выбранная сборка опубликована в Packagist и что Composer разрешает зависимости для вашей платформы.
 
 ## Плагины
 
-| Пакет | PHP и основные зависимости | Текущие границы |
+| Пакет | PHP и основные зависимости | Ограничения |
 | --- | --- | --- |
-| `triangle/oauth` | `^8.2`, Localzet HTTP 2, Engine 8.1, `ext-mbstring`, `ext-json`, `ext-curl` | Провайдерные возможности могут требовать дополнительные расширения или пакеты; проверяйте нужный provider отдельно |
-| `triangle/media` | `^8.1`, Engine 8.1, `ext-curl`, `ext-imagick` | Запись в `image_path`; загрузка URL ограничена HTTP(S), публичными IP, стандартными портами и размером; обработка ограничивает пиксели и кадры |
-| `triangle/pusher` | `^8.1`, Engine 8.1, Router 2 | Прототип; конфигурация отключена по умолчанию, полноценная обработка push-событий не реализована |
-| `triangle/multiconnect` | `^8.1`, Localzet Server `^4.5`; optional `localzet/cluster` (`^8.2` PHP) | Базовый реестр ограничен worker-процессом. Дополнительный адаптер передаёт распределённые операции в Localzet Cluster; его процессы настраиваются отдельно, UID/group/broadcast не возвращают число получателей |
+| `triangle/oauth` | `^8.2`, Engine 9, Localzet HTTP 3 | Возможности провайдеров могут требовать дополнительные расширения или пакеты. Используйте отдельную конфигурацию credentials для каждой среды. |
+| `triangle/media` | `^8.1`, Engine 9, `ext-curl`, `ext-imagick` | Запись идёт в `image_path`; удалённые URL ограничены HTTP(S), публичными IP и размером, обработка ограничивает пиксели и кадры. |
+| `triangle/pusher` | `^8.1`, Engine 9, Router 2 | Прототип; конфигурация отключена по умолчанию, готовый production pipeline push-событий не заявлен. |
+| `triangle/multiconnect` | `^8.1`, Localzet Server 7 | Локальный реестр ограничен worker-процессом. Не считайте межпроцессную доставку или failover гарантированными без установленного и отдельно проверенного адаптера Localzet Cluster. |
 
 ## Как читать ограничения
 
-- Composer constraint сообщает, какие версии пакет разрешает установить; он сам по себе не подтверждает совместимость поведения.
-- `^8.1` для PHP означает диапазон от 8.1 до следующего major-релиза, а не обещание работы на любой конфигурации PHP.
-- Package checks разрешают зависимости на заявленной минимальной версии PHP и проверяют установку, синтаксис и тесты, объявленные конкретным пакетом. Это не заменяет интеграционную проверку совместной сборки и runtime-сценариев.
-- Не устанавливайте `triangle/engine-http` и `triangle/engine-ws` в один dependency graph: manifests объявляют взаимный конфликт.
-- Некоторые библиотеки объявляют `triangle/engine` прямой зависимостью. Их можно применять вне готовых Web/WS шаблонов, но для standalone-сценария нужно учитывать этот контракт.
-- Maestro пока не предоставляет proxy-маршрутизацию, health checks, политику restart/backoff, лимиты ресурсов, deploy/rollback или гарантии изоляции процессов. Его установка с Engine 8 не проверена. Перед выбором пакета также проверьте документацию [Web](/frameworks/web), [WS](/frameworks/ws) и [плагинов](/plugins).
+- Composer constraint задаёт диапазон версий, которые Composer может установить; он сам по себе не подтверждает поведение приложения.
+- Минимум PHP итоговой сборки может быть выше минимума Engine: например, Console 2 требует PHP 8.4.1, поэтому Web и WS-шаблоны задают `^8.4.1`.
+- Не устанавливайте `triangle/engine-http` и `triangle/engine-ws` вместе: манифесты объявляют взаимный конфликт.
+- Проверка одного компонента не заменяет тесты собранного приложения, серверного runtime, межпроцессных сценариев и используемых расширений.
+- Maestro остаётся прототипом: маршрутизация proxy, health checks, restart/backoff, ресурсные лимиты, deploy/rollback и изоляция процессов не подтверждены как возможности проекта.

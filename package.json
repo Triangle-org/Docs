@@ -11,22 +11,22 @@
   },
   "browserslist": "defaults, not ie <= 11",
   "dependencies": {
-    "@algolia/autocomplete-core": "^1.19.12",
+    "@algolia/autocomplete-core": "1.19.13",
     "@headlessui/react": "2.2.10",
     "@mdx-js/loader": "3.1.1",
     "@mdx-js/react": "3.1.1",
-    "@next/mdx": "16.4.3",
-    "@sindresorhus/slugify": "3.0.1",
+    "@next/mdx": "16.5.0",
+    "@sindresorhus/slugify": "4.0.1",
     "@tailwindcss/typography": "^0.5.20",
     "acorn": "^8.19.0",
     "clsx": "2.1.1",
     "fast-glob": "^3.3.3",
     "flexsearch": "0.8.212",
     "focus-visible": "^5.2.1",
-    "framer-motion": "14.9.0",
+    "framer-motion": "15.0.1",
     "mdast-util-to-string": "4.0.0",
     "mdx-annotations": "^0.1.1",
-    "next": "16.4.3",
+    "next": "16.5.0",
     "postcss-focus-visible": "11.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -38,16 +38,16 @@
     "remark-mdx": "3.1.1",
     "shiki": "4.6.0",
     "simple-functional-loader": "^1.2.1",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "unist-util-filter": "5.0.1",
     "unist-util-visit": "5.2.0",
-    "zustand": "5.0.16"
+    "zustand": "5.1.0"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "4.3.3",
-    "eslint": "10.14.0",
-    "eslint-config-next": "16.4.3",
-    "prettier": "3.9.10",
+    "@tailwindcss/postcss": "4.3.5",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.0",
+    "prettier": "3.10.2",
     "prettier-plugin-tailwindcss": "0.8.1"
   },
   "packageManager": "npm@10.9.8",
@@ -56,5 +56,8 @@
     "postcss-selector-parser": "^6.1.5",
     "glob": "^14.0.2",
     "minimatch": "^11.0.1"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

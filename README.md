@@ -2,7 +2,7 @@
 
 Documentation for the modular Triangle PHP ecosystem built on [Localzet Server](https://github.com/localzet/Server): reusable libraries, the HTTP `Web` track and the WebSocket `WS` track. [Compatibility](/compatibility) summarizes declared Composer requirements and documents known package limitations.
 
-The documentation site is built with [Tailwind CSS](https://tailwindcss.com) and [Next.js](https://nextjs.org).
+The site build requires Node.js 22 or newer and is built with [Tailwind CSS](https://tailwindcss.com) and [Next.js](https://nextjs.org).
 
 ## Getting started
 
