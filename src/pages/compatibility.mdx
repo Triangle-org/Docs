@@ -34,7 +34,7 @@
 | [Web-Managed](/frameworks/web-managed) | `triangle/web-managed` | `^8.4.1` | Управляемая сборка на тех же основных линиях HTTP-компонентов, что и Web. |
 | [Full](/frameworks/full) | `triangle/full` | `^8.4.1` | Полный шаблон приложения с административным интерфейсом; основные компоненты совпадают с Web. |
 | [WS](/frameworks/ws) | `triangle/ws` | `^8.4.1` | Engine 9, Engine-WS 2, Console 2, Database 2.1 и Events 2. Экспериментальный WebSocket-first шаблон; текущая конфигурация использует один worker. |
-| Maestro | `triangle/maestro` | `^8.2` | Прототип на Engine `6.x-dev`; не совместим с актуальным Engine 9 и не готов к использованию как production proxy. |
+| Maestro | `triangle/maestro` | `^8.2` | Прототип на Engine `^6.3.1`; Engine 6 требует Localzet Server `^4.2`, Engine 9 и Server 7 не поддерживаются из-за конфликтов глобальных helpers. Не является production proxy. |
 | Metronic | архивный проект | `^8.2` | Историческая сборка на Engine 5.3, выведена из активной разработки. |
 
 Web, Web-Managed и Full имеют разные Composer package name. Перед установкой проверьте, что выбранная сборка опубликована в Packagist и что Composer разрешает зависимости для вашей платформы.
