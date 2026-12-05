@@ -90,14 +90,18 @@ function rehypeAddMDXExports(getExports) {
         let exports = Object.entries(getExports(tree))
 
         for (let [name, value] of exports) {
+            let hasExport = false
             for (let node of tree.children) {
                 if (
                     node.type === 'mdxjsEsm' &&
                     new RegExp(`export\\s+const\\s+${name}\\s*=`).test(node.value)
                 ) {
-                    return
+                    hasExport = true
+                    break
                 }
             }
+
+            if (hasExport) continue
 
             let exportStr = `export const ${name} = ${value}`
 
@@ -133,6 +137,28 @@ function getSections(node) {
     return sections
 }
 
+function getDescription(tree) {
+    let paragraph = tree.children?.find(
+        (node) => node.type === 'element' && node.tagName === 'p'
+    )
+    let description = (paragraph ? toString(paragraph) : '').replace(/\s+/g, ' ').trim()
+
+    if (!description) {
+        let heading = tree.children?.find(
+            (node) => node.type === 'element' && node.tagName === 'h1'
+        )
+        description = heading ? toString(heading).trim() : ''
+    }
+
+    if (description.length > 170) {
+        let excerpt = description.slice(0, 167)
+        let wordBoundary = excerpt.lastIndexOf(' ')
+        description = `${excerpt.slice(0, wordBoundary > 100 ? wordBoundary : 167).trimEnd()}…`
+    }
+
+    return JSON.stringify(description)
+}
+
 export const rehypePlugins = [
     mdxAnnotations.rehype,
     rehypeParseCodeBlocks,
@@ -142,6 +168,7 @@ export const rehypePlugins = [
     [
         rehypeAddMDXExports,
         (tree) => ({
+            description: getDescription(tree),
             sections: `[${getSections(tree).join()}]`,
         }),
     ],

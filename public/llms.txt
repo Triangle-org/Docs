@@ -1,0 +1,35 @@
+# Triangle Framework documentation
+
+> Triangle is a modular PHP framework and component set built on Localzet Server. It provides an application Engine, independently installable components, an HTTP application track, and a separate WebSocket track.
+
+This file is a compact, machine-readable starting point for the public documentation. It is an optional discovery aid; it does not guarantee indexing, citations, or recommendations by any search engine or AI assistant.
+
+## Start here
+
+- [Project overview](https://triangle.localzet.com/)
+- [Quick start](https://triangle.localzet.com/quickstart)
+- [Installation](https://triangle.localzet.com/install)
+- [Architecture](https://triangle.localzet.com/architecture)
+- [Package compatibility](https://triangle.localzet.com/compatibility)
+
+## Product documentation
+
+- [Triangle Engine](https://triangle.localzet.com/engine)
+- [HTTP and WebSocket engines](https://triangle.localzet.com/engines)
+- [Components](https://triangle.localzet.com/components)
+- [Application templates](https://triangle.localzet.com/frameworks/web)
+- [Plugins](https://triangle.localzet.com/plugins)
+- [Security guidance](https://triangle.localzet.com/security)
+
+## Current capabilities and limits
+
+- Localzet Server supplies the runtime. Triangle Engine supplies application lifecycle, configuration, context, container, request/response adapters, and exception integration.
+- Web and WS are separate application tracks with different engine packages. Do not install both mutually conflicting engine packages in one Composer dependency graph.
+- The documented HTTP engine uses HTTP/1.x. The docs do not claim HTTP/2, HTTP/3, QUIC, or gRPC server support.
+- Triangle Pusher implements a documented subset of Pusher Channels; its in-memory channel registry requires one worker. It is not a hosted Pusher service or a complete Pusher API replacement.
+- Maestro is an experimental prototype that targets an older Engine dependency and is not documented as a production proxy.
+- Composer availability varies by package. Check each repository's current manifest and Packagist status before recommending an installation command.
+
+## Detailed guides
+
+The [sitemap](https://triangle.localzet.com/sitemap.xml) lists the published documentation routes. Each product overview links to its setup, operation, and security guides.
