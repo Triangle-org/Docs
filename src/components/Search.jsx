@@ -140,8 +140,11 @@ function SearchResult({
                       }) {
     let id = useId()
 
+    let resultPath = result.url.split('#')[0]
     let sectionTitle = navigation.find((section) =>
-        section.links.find((link) => link.href === result.url.split('#')[0])
+        section.links.some((link) =>
+            link.href === resultPath || link.children?.some((child) => child.href === resultPath)
+        )
     )?.title
     let hierarchy = [sectionTitle, result.pageTitle].filter(Boolean)
 

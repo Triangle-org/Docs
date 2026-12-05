@@ -4,9 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
+    "prebuild": "npm run seo:generate",
     "build": "next build --webpack",
     "start": "node scripts/serve.mjs",
     "lint": "eslint .",
+    "seo:generate": "node scripts/generate-sitemap.mjs",
+    "seo:check": "node scripts/generate-sitemap.mjs --check",
+    "links:check": "node scripts/check-doc-links.mjs",
+    "check": "npm run lint && npm run seo:check && npm run links:check",
     "export": "next build --webpack"
   },
   "browserslist": "defaults, not ie <= 11",
