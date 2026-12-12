@@ -23,3 +23,23 @@
 ## Установка и управление
 
 Для поддерживаемого пакета используйте Composer и затем следуйте его собственному README. Команды управления `master plugin:*` доступны только если установленная сборка Console содержит соответствующую команду; проверьте `php master list` перед использованием.
+
+## Установщик Composer-плагина
+
+Если приложение подключает Composer hooks `post-package-install`, `post-package-update` и `pre-package-uninstall` к `Triangle\Engine\Plugin`, пакет может предоставить класс `Install` в одном из своих PSR-4 каталогов:
+
+```php
+<?php
+namespace Vendor\Example;
+
+final class Install
+{
+    public const TRIANGLE_PLUGIN = true;
+
+    public static function install(bool $new = false): void {}
+    public static function update(): void {}
+    public static function uninstall(): void {}
+}
+```
+
+Файл класса должен называться `Install.php` и находиться в каталоге, указанном для namespace в `composer.json`. `install()` вызывается после установки пакета с аргументом `true`; при обновлении вызывается `update()`, а при отсутствии этого метода — `install()` без аргументов. `uninstall()` запускается перед удалением. Эти hooks помогают проектному шаблону управлять файлами плагина, но не гарантируют настройки внешних сервисов. Делайте их безопасными при повторном вызове и не перезаписывайте файлы пользователя без явного выбора.
