@@ -1,6 +1,6 @@
 # Совместимость пакетов Triangle
 
-Таблица отражает манифесты и dependency graphs, сверенные 13 декабря 2026 года. Совместимые приложения и библиотеки на Server 7 проверены локально с `localzet/server v7.6.0` на PHP `8.5.4`: пакетные проверки прошли для Web, Web-Managed, WS, Full, OAuth, MultiConnect, Engine 9, HTTP и WebSocket Engines, Router, Middleware, Database, Events, View и Session; Console и Cron прошли PHP lint, Media прошёл PHP lint и Composer audit. MultiConnect дополнительно прошёл loopback WebSocket, Origin rejection, 10 000-соединительный stability сценарий и benchmark. Maestro на Engine 6 / Server 4 в эту проверку не входит. Полная матрица PHP, все optional extensions и production-нагрузка не проверялись; `ext-mongodb` и `ext-imagick` отсутствовали в среде. Это не сертификат совместимости каждого сочетания расширений и окружений. Перед обновлением зафиксируйте lock-файл и запускайте проверки приложения.
+Таблица отражает манифесты и dependency graphs, сверенные 13 декабря 2026 года. Совместимые приложения и библиотеки на Server 7 проверены локально с `localzet/server v7.6.0` на PHP `8.5.4`: пакетные проверки прошли для Web, Web-Managed, WS, Full, OAuth, MultiConnect, Engine 9, HTTP и WebSocket Engines, Router, Middleware, Database, Events, View и Session; Console и Cron прошли PHP lint, Media прошёл PHP lint и Composer audit. MultiConnect дополнительно прошёл loopback WebSocket, Origin rejection, 10 000-соединительный stability сценарий, benchmark и межпроцессную доставку через Localzet Cluster с проверкой изоляции сбоя и восстановления Business-процесса. Maestro на Engine 6 / Server 4 в эту проверку не входит. Полная матрица PHP, все optional extensions и production-нагрузка не проверялись; `ext-mongodb` и `ext-imagick` отсутствовали в среде. Это не сертификат совместимости каждого сочетания расширений и окружений. Перед обновлением зафиксируйте lock-файл и запускайте проверки приложения.
 
 ## Runtime и движки
 
@@ -46,7 +46,7 @@ Web, Web-Managed и Full имеют разные Composer package name. Пере
 | `triangle/oauth` | `^8.2`, Engine 9, Localzet HTTP 3 | Возможности провайдеров могут требовать дополнительные расширения или пакеты. Используйте отдельную конфигурацию credentials для каждой среды. |
 | `triangle/media` | `^8.1`, Engine 9, `ext-curl`, `ext-imagick` | Запись идёт в `image_path`; удалённые URL ограничены HTTP(S), публичными IP и размером, обработка ограничивает пиксели и кадры. |
 | `triangle/pusher` | `^8.1`, Engine 9, Router 2 | Ограниченный поднабор Pusher Channels: WebSocket v7 и подписанный single-event HTTP trigger. Реестр привязан к одному worker; часть API Pusher не реализована. |
-| `triangle/multiconnect` | `^8.1`, Localzet Server 7 | Локальный реестр ограничен worker-процессом. Не считайте межпроцессную доставку или failover гарантированными без установленного и отдельно проверенного адаптера Localzet Cluster. |
+| `triangle/multiconnect` | `^8.1`, Localzet Server 7 | Локальные UID и группы относятся к worker-процессу; межпроцессная отправка через явно настроенный Localzet Cluster проверена с изоляцией сбоя и восстановлением Business-процесса. Автоматическая синхронизация локального реестра, multi-host failover и production-нагрузка не подтверждены. |
 
 ## Как читать ограничения
 
